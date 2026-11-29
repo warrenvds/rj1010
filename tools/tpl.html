@@ -93,6 +93,7 @@ dialog#runner::backdrop { background: rgba(0,0,0,.55); }
 .r-head { background: var(--head); color: var(--head-ink); padding: 16px; border-bottom: 4px solid var(--gold); display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; position: sticky; top: 0; z-index: 1; }
 .r-head h2 { margin: 0; color: var(--head-ink); }
 .r-head p { margin: 4px 0 0; color: #cfcfcf; font-size: 14px; }
+.r-strava { color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .r-close { font: inherit; font-weight: 600; background: var(--gold); color: #000; border: 0; padding: 6px 12px; cursor: pointer; flex: none; }
 .r-body { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .r-body > * { min-width: 0; }
@@ -961,7 +962,10 @@ function openRunner(a) {
   const P = profile(a), dlg = $('runner');
   $('r-name').replaceChildren(a, paw(a) || '');
   const first = P.rows.length ? d3.min(P.rows, r => r.y) : DATA.year;
-  $('r-sub').textContent = !P.rows.length ? 'No runs logged yet' : P.rows.length === 1 && P.rows[0].live ? 'First 10/10 Challenge' : `${P.rows.length} challenges since ${first}`;
+  const sid = (DATA.strava || {})[a];
+  $('r-sub').replaceChildren();
+  $('r-sub').append(!P.rows.length ? 'No runs logged yet' : P.rows.length === 1 && P.rows[0].live ? 'First 10/10 Challenge' : `${P.rows.length} challenges since ${first}`);
+  if (sid && !PETS.has(a) && !KIDS.has(a)) $('r-sub').append(' · ', el('a', { class: 'r-strava', href: 'https://www.strava.com/athletes/' + sid, target: '_blank', rel: 'noopener' }, 'Strava profile ↗'));
   const parts = [el('div', { class: 'stats' },
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(P.allKm))), el('div', { class: 'l' }, 'km across all challenges')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, String(P.hundreds)), el('div', { class: 'l' }, P.hundreds === 1 ? 'time past 100 km' : 'times past 100 km')),

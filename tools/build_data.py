@@ -113,6 +113,7 @@ else:
             for k, i in enumerate(sorted(ids)[1:], 2): canon[i] = f'{n} ({k})'
             report.append(f"  two Strava accounts share the name {n}: {sorted(ids)}; shown as {n}, {n} (2). Ask them to add an initial on Strava")
     acts = [[canon.get(r[0], r[1]), *r[2:]] for r in raw]
+    export_ids = {n: i for i, n in canon.items() if i.isdigit()}
     if skip: report.append('skipped: ' + ', '.join(f'{v} {k}' for k, v in skip.most_common()))
     D = dict(base, acts=acts, year=year, start=start.isoformat(), parts=[], alltime={},
              window=f"{start:%A %-d} to {start + dt.timedelta(days=9):%A %-d %B}", note='')
@@ -149,6 +150,15 @@ if A.src != '2025' or os.path.isdir(side):
     for r in read('attendance.csv'):
         if r.get('day', '').isdigit() and r.get('name'): att[int(r['day'])].append(tidy(r['name']))
     D['attendance'] = {d: sorted(set(v)) for d, v in att.items()}
+# Strava profile links: the club roster (name, athlete_id), then the export's own ids, which win
+ids = {}
+roster = os.path.join(side, 'strava_ids.csv') if os.path.exists(os.path.join(side, 'strava_ids.csv')) else os.path.join(HERE, '..', 'data', '2026', 'strava_ids.csv')
+if os.path.exists(roster):
+    with open(roster, newline='', encoding='utf-8-sig') as fh:
+        for r in csv.DictReader(fh):
+            if (r.get('athlete_id') or '').strip().isdigit(): ids[tidy(r['name'])] = r['athlete_id'].strip()
+ids.update(globals().get('export_ids', {}))
+D['strava'] = {n: i for n, i in ids.items() if n in {a[0] for a in D['acts']}}
 for w in D['wagers']: check(w['payer'], 'wager payer')
 for n in D.get('payments', {}): check(n, 'payment')
 for n in D.get('crews', {}): check(n, 'crew')
