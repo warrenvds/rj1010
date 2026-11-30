@@ -19,8 +19,8 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,amount,status,note
 18,R100 for every first-time 10/10 runner who reaches 100 km or more,Nick Matulovich,per_new_finisher,,,100,,,,,,,
 19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,500,pending,
 20,R500 if Christine Lew completes 100 km,Nick Matulovich,if_100,Christine Lew,,,,,,,500,,
-21,"R100 for each day the club beats 2025: total km for the day, and/or more runners at the hosted run",Nick Matulovich,per_day_beat,,,100,,,,,,,
+21,"R100 for each day the club beats 2025 on total km for the day, plus R100 if the hosted run has more runners than in 2025 (up to R200 a day)",Nick Matulovich,per_day_beat,,,100,,,,,,,
 22,R250 if Warren runs 10 km+ without visibly sweating (one attempt across the 10 days),Nick Matulovich,if_yes,,,,,,,,250,pending,Diego to verify
 23,"R250 if Jessica Hamuy Blanco recreates her NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster)",Nick Matulovich,if_yes,,,,,,,,250,pending,Video required
 24,"R250 if Diego Hamuy Blanco recreates his NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster), and waves to the crowd",Nick Matulovich,if_yes,,,,,,,,250,pending,Video and wave required
-25,R100 for each Ghisleni if all the Ghislenis get out on a run together,Nikita Ghisleni,if_yes,Marco Ghisleni;Maria Ghisleni;Sam Ghisleni;Vincent Ghisleni;Grayson Ghisleni;Nikita Ghisleni,,100,,,,,,pending,"Head count of Ghislenis to be confirmed"
+25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Nikita Ghisleni,if_yes,,,100,,,,,,pending,Carlos confirms after Day 6 how many ran together
