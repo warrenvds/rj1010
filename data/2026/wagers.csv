@@ -1,26 +1,39 @@
-no,wager,payer,rule,who,day,rate,currency,fx,km,count,amount,status,note
-1,€1 for every km Alberto Riccardi runs in a Speedo in Italy,Claudia Freeman,per_km,,,1,EUR,19.15,,,,,Speedo km to be confirmed by Alberto
-2,R50 for every runner who completes the 10/10 (100 km) for the first time,Kieren Jacobsen,per_new_finisher,,,50,,,,,,,
-3,R2 per km run outside South Africa,Kieren Jacobsen,per_km,Alberto Riccardi,,2,,,,,,,Anyone else running abroad gets added
-4,R10 for every runner at his hosted run on Friday (Day 4),Kieren Jacobsen,per_attendee,,4,10,,,,,,,
-5,R500 if Tarryn Jacobsen completes 100 km in 10 days,Kieren Jacobsen,if_100,Tarryn Jacobsen,,,,,,,500,,
-6,R500 if Diego Hamuy Blanco overtakes Jessica Hamuy Blanco on all-time 10/10 km,Kieren Jacobsen,if_ahead_alltime,Diego Hamuy Blanco;Jessica Hamuy Blanco,,,,,,,500,,
-7,R500 if Claudia promises to stop making pledges for people to run in Speedos,Kieren Jacobsen,if_yes,,,,,,,,500,pending,"Over to you, Claudia"
-8,R500 if Natalia Gomes and her sister both complete 100 km,Claudia Freeman,if_100,Natalia Gomes;TBC,,,,,,,500,,Sister's name to come
-9,R50 for every runner who completes the 10/10 (100 km) for the first time,Carlos Morais,per_new_finisher,,,50,,,,,,,
-10,R10 per km that Marco Ghisleni and Bianca Morais run together,Carlos Morais,per_km,,,10,,,,,,,Km run together to be confirmed
-11,R10 for every runner at his hosted run on the last day (Day 10),Carlos Morais,per_attendee,,10,10,,,,,,,
-12,R10 for everyone who comes to the final dinner on the 10th,Carlos Morais,per_count,,,10,,,,,,,Head count after the dinner
-13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,100,pending,
-14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,100,pending,
-15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,500,pending,Proof required
-16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,,,,Push-up count to come from Mark
-17,¥380 (CNY) if Jessica Hamuy Blanco does a run in China wearing a MAGA hat,Nick Matulovich,if_yes,,,,CNY,2.62,,,380,pending,Photos required
-18,R100 for every first-time 10/10 runner who reaches 100 km or more,Nick Matulovich,per_new_finisher,,,100,,,,,,,
-19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,500,pending,
-20,R500 if Christine Lew completes 100 km,Nick Matulovich,if_100,Christine Lew,,,,,,,500,,
-21,"R100 for each day the club beats 2025 on total km for the day, plus R100 if the hosted run has more runners than in 2025 (up to R200 a day)",Nick Matulovich,per_day_beat,,,100,,,,,,,
-22,R250 if Warren runs 10 km+ without visibly sweating (one attempt across the 10 days),Nick Matulovich,if_yes,,,,,,,,250,pending,Diego to verify
-23,"R250 if Jessica Hamuy Blanco recreates her NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster)",Nick Matulovich,if_yes,,,,,,,,250,pending,Video required
-24,"R250 if Diego Hamuy Blanco recreates his NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster), and waves to the crowd",Nick Matulovich,if_yes,,,,,,,,250,pending,Video and wave required
-25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Nikita Ghisleni,if_yes,,,100,,,,,,pending,Carlos confirms after Day 6 how many ran together
+no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
+1,€1 for every km Alberto Riccardi runs in a Speedo in Italy,Claudia Freeman,per_km,,,1,EUR,19.15,,,,,,Speedo km to be confirmed by Alberto
+2,R50 for every runner who completes the 10/10 (100 km) for the first time,Kieren Jacobsen,per_new_finisher,,,50,,,,,,,,
+3,R2 per km run outside South Africa,Kieren Jacobsen,per_km,Alberto Riccardi,,2,,,,,,,,Anyone else running abroad gets added
+4,R10 for every runner at his hosted run on Friday (Day 4),Kieren Jacobsen,per_attendee,,4,10,,,,,,,,
+5,R500 if Tarryn Jacobsen completes 100 km in 10 days,Kieren Jacobsen,if_100,Tarryn Jacobsen,,,,,,,,500,,
+6,R500 if Diego Hamuy Blanco overtakes Jessica Hamuy Blanco on all-time 10/10 km,Kieren Jacobsen,if_ahead_alltime,Diego Hamuy Blanco;Jessica Hamuy Blanco,,,,,,,,500,,
+7,R500 if Claudia promises to stop making pledges for people to run in Speedos,Kieren Jacobsen,if_yes,,,,,,,,,500,pending,"Over to you, Claudia"
+8,R500 if Natalia Gomes and her sister both complete 100 km,Claudia Freeman,if_100,Natalia Gomes;TBC,,,,,,,,500,,Sister's name to come
+9,R50 for every runner who completes the 10/10 (100 km) for the first time,Carlos Morais,per_new_finisher,,,50,,,,,,,,
+10,R10 per km that Marco Ghisleni and Bianca Morais run together,Carlos Morais,per_km,,,10,,,,,,,,Km run together to be confirmed
+11,R10 for every runner at his hosted run on the last day (Day 10),Carlos Morais,per_attendee,,10,10,,,,,,,,
+12,R10 for everyone who comes to the final dinner on the 10th,Carlos Morais,per_count,,,10,,,,,,,,Head count after the dinner
+13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,pending,
+14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,pending,
+15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,,500,pending,Proof required
+16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,,,,,Push-up count to come from Mark
+17,¥380 (CNY) if Jessica Hamuy Blanco does a run in China wearing a MAGA hat,Nick Matulovich,if_yes,,,,CNY,2.62,,,,380,pending,Photos required
+18,R100 for every first-time 10/10 runner who reaches 100 km or more,Nick Matulovich,per_new_finisher,,,100,,,,,,,,
+19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,,500,pending,
+20,R500 if Christine Lew completes 100 km,Nick Matulovich,if_100,Christine Lew,,,,,,,,500,,
+21,"R100 for each day the club beats 2025 on total km for the day, plus R100 if the hosted run has more runners than in 2025 (up to R200 a day)",Nick Matulovich,per_day_beat,,,100,,,,,,,,
+22,R250 if Warren runs 10 km+ without visibly sweating (one attempt across the 10 days),Nick Matulovich,if_yes,,,,,,,,,250,pending,Diego to verify
+23,"R250 if Jessica Hamuy Blanco recreates her NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster)",Nick Matulovich,if_yes,,,,,,,,,250,pending,Video required
+24,"R250 if Diego Hamuy Blanco recreates his NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster), and waves to the crowd",Nick Matulovich,if_yes,,,,,,,,,250,pending,Video and wave required
+25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Nikita Ghisleni,if_yes,,,100,,,,,,,pending,Carlos confirms after Day 6 how many ran together
+26,R10 for every km above 10 km a day that Rudi Costa or Sean James runs,Natalia Gomes,per_km_over,Rudi Costa;Sean James,,10,,,,,10,,,
+27,R200 if Claudia Freeman commits to not making pledges for men running in Speedos,Natalia Gomes,if_yes,,,,,,,,,200,pending,
+28,All profits on Revive orders placed through Natalia for the challenge,Natalia Gomes,fixed,,,,,,,,,,,Profit amount to come. Order through Natalia in advance; Carlos delivers
+29,"R500 if Vince Dalais posts a video of himself running on the beach saying ""it's for the kids""",Carlos Morais,if_yes,,,,,,,,,500,pending,Video required
+30,R200 for every hosted run Natalia Gomes joins,Tana,per_hosted,Natalia Gomes,,200,,,,,,,,
+31,R500 if Christine Lew completes 100 km,Tana,if_100,Christine Lew,,,,,,,,500,,
+32,R100 because Tana made these wagers,Kent Raines,fixed,,,,,,,,,100,,
+33,R100 for every 10/10 day Natalia Gomes runs,Sean James,per_day_run,Natalia Gomes,,100,,,,,,,,
+34,"R1,500 if Reece Jacobsen and Lyndon Le Roux run 150 km between them",Tristan Eley,if_total,Reece Jacobsen;Lyndon Le Roux,,,,,,,150,1500,,
+35,R20 for every km Tana runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana:5-5,,20,,,,,,,pending,Crown photo required
+36,"R10 for every km Tana runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana:5-5,,10,,,,,,,pending,Photo of the full outfit required
+37,R20 for every km Tana runs on Sun 6 Dec in the same outfit,Natalia Gomes,per_km,Tana:6-6,,20,,,,,,,pending,Photo of the full outfit required
+38,R500 for every weekday hosted run Daniela attends,Natalia Gomes,per_hosted,Daniela Scarcella Nizetich:1-4;Daniela Scarcella Nizetich:7-10,,500,,,,,,,,

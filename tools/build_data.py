@@ -145,7 +145,7 @@ else:
              window=f"{start:%A %-d} to {start + dt.timedelta(days=9):%A %-d %B}", note='')
 
 # hand-kept side files
-RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat'}
+RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_day_run', 'per_hosted', 'if_total'}
 def wager_row(r, i):
     """One wager. rule says how the page works it out (see README); who = names split by ';' (Name:1-3 limits to days 1 to 3)."""
     rule = (r.get('rule') or 'fixed').strip().lower()
@@ -159,7 +159,7 @@ def wager_row(r, i):
     day = r.get('day') or ''
     return {'no': r.get('no') or str(i + 1), 'wager': r.get('wager', ''), 'payer': tidy(r.get('payer')), 'rule': rule, 'who': who,
             'day': int(day) if day.isdigit() else None, 'rate': num(r.get('rate')) or 0, 'cur': (r.get('currency') or 'ZAR').upper(),
-            'fx': num(r.get('fx')) or 1, 'km': num(r.get('km')), 'count': num(r.get('count')), 'amount': num(r.get('amount')) or 0,
+            'fx': num(r.get('fx')) or 1, 'km': num(r.get('km')), 'count': num(r.get('count')), 'over': num(r.get('over')) or 0, 'amount': num(r.get('amount')) or 0,
             'status': (r.get('status') or '').lower(), 'note': r.get('note', '')}
 people = {a[0] for a in D['acts']}
 flagged = set()

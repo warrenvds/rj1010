@@ -523,16 +523,40 @@ function wagerCalc(w, N, S, OFF) {
   const done = N === 10, known = n => n in OFF || S.some(r => r.a === n);
   const rands = v => c === 'ZAR' ? '' : ` = ${fM(v, c)} at R${d3.format('.2f')(fx)}/${CUR[c] || c}`;
   const out = (zar, calc, state) => ({ ...w, zar: Math.round(zar), calc, state });
-  if (rule === 'fixed') return out(w.amount || 0, '', 'fixed');
+  const dayKm = (a, d) => d3.sum(ALL, x => x[0] === a && x[1] === d ? x[2] : 0);
+  const days = ([, d1, d2]) => d3.range(Math.max(1, d1), Math.min(N, d2) + 1);
+  // a counting wager with status "pending" needs someone to confirm it (a crown, a video): worked out, but not owed until then
+  const gate = (zar, calc) => w.status === 'pending' ? { ...out(0, calc + (w.note ? '. ' + w.note : ''), 'pending'), pot: Math.round(zar) } : out(zar, calc, zar ? 'counting' : 'pending');
+  if (rule === 'fixed') return w.amount ? out(w.amount, '', 'fixed') : out(0, w.note || 'Amount to come', 'pending');
+  if (rule === 'per_km_over') {   // rate per km above `over` km on each day
+    const per = who.map(e => [e[0], d3.sum(days(e), d => Math.max(0, dayKm(e[0], d) - w.over))]), n = d3.sum(per, p => p[1]);
+    if (!N) return out(0, w.note || 'Counting starts Tuesday 1 December', 'pending');
+    return gate(rate * n * fx, `${fM(rate, c)} × ${fKm(n)} km over ${w.over} km a day (${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(', ')})${rands(rate * n)}${done ? '' : ' so far'}`);
+  }
+  if (rule === 'per_day_run') {   // rate per day the person logs a run or walk
+    const per = who.map(e => [e[0], days(e).filter(d => dayKm(e[0], d) > 0).length]), n = d3.sum(per, p => p[1]);
+    if (!N) return out(0, w.note || 'Counting starts Tuesday 1 December', 'pending');
+    return gate(rate * n * fx, `${fM(rate, c)} × ${n} day${n === 1 ? '' : 's'}${per.length > 1 ? ' (' + per.map(([a, k]) => `${fname(a)} ${k}`).join(', ') + ')' : ''}${done ? '' : ' so far'}`);
+  }
+  if (rule === 'per_hosted') {   // rate per hosted run the person is on the attendance list for (who days limit which runs)
+    const att = (n, d) => ((DATA.attendance || {})[d] || []).some(x => x === n || x.toLowerCase() === fname(n).toLowerCase());
+    const hit = [...new Set(who.flatMap(e => days(e).filter(d => att(e[0], d))))].sort((x, y) => x - y);
+    if (!N) return out(0, w.note || 'Counted from the hosted-run attendance lists', 'pending');
+    return gate(rate * hit.length * fx, `${fM(rate, c)} × ${hit.length} hosted run${hit.length === 1 ? '' : 's'}${hit.length ? ' (Day ' + hit.join(', ') + ')' : ''}${done ? '' : ' so far'}`);
+  }
+  if (rule === 'if_total') {   // amount if the names in who reach `over` km between them
+    const per = who.map(([a]) => [a, OFF[a] || 0]), n = d3.sum(per, p => p[1]), met = n >= w.over;
+    return out(met ? w.amount * fx : 0, `${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(' + ')} = ${fKm(n)} of ${w.over} km`, met ? 'won' : done ? 'lost' : 'pending');
+  }
   if (rule === 'per_km' || rule === 'per_count') {
     const unit = rule === 'per_km' ? 'km' : '';
     let n, parts = '';
     if (rule === 'per_count') n = w.count;
     else if (w.km != null) n = w.km;
-    else if (who.length) { const per = who.map(([a, d1, d2]) => [a, d3.sum(ACTS.filter(x => x[0] === a && x[1] <= N && x[1] >= d1 && x[1] <= d2), x => x[2])]); n = d3.sum(per, p => p[1]); if (per.length > 1) parts = ' (' + per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(', ') + ')'; }
+    else if (who.length) { const per = who.map(([a, d1, d2]) => [a, d3.sum(ALL.filter(x => x[0] === a && x[1] <= N && x[1] >= d1 && x[1] <= d2), x => x[2])]); n = d3.sum(per, p => p[1]); if (per.length > 1) parts = ' (' + per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(', ') + ')'; }
     if (n == null) return out(0, w.note || 'Count to come', 'pending');
     const v = rate * n;
-    return out(v * fx, `${fM(rate, c)} × ${rule === 'per_km' ? fKm(n) + ' km' : fInt(n)}${parts}${rands(v)}${done ? '' : ' so far'}`, 'counting');
+    return gate(v * fx, `${fM(rate, c)} × ${rule === 'per_km' ? fKm(n) + ' km' : fInt(n)}${parts}${rands(v)}${done ? '' : ' so far'}`);
   }
   if (rule === 'per_attendee') {
     const d = w.day, n = ((DATA.attendance || {})[d] || []).length;
@@ -542,7 +566,7 @@ function wagerCalc(w, N, S, OFF) {
   if (rule === 'per_day_beat') {   // per day: club km beat the same day last year, and/or the hosted run had more runners than last year
     const hit = []; let n = 0;   // R100 for each of the two, so at most twice the rate a day
     for (let d = 1; d <= N; d++) {
-      const prev = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] === d ? r[3] : 0), now = d3.sum(ACTS, x => x[1] === d ? x[2] : 0);
+      const prev = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] === d ? r[3] : 0), now = d3.sum(ALL, x => x[1] === d ? x[2] : 0);
       const h = (DATA.hosts || []).find(h => +h.day === d), att = ((DATA.attendance || {})[d] || []).length, pa = h ? +h.turnout_2025 || 0 : 0;
       const why = [now > prev ? 'km' : '', att && att > pa ? 'runners' : ''].filter(Boolean);
       if (why.length) { hit.push(`D${d} ${why.join(' + ')}`); n += why.length; }
@@ -587,7 +611,7 @@ function wagerTable(id, book, opts = {}) {
   $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', { class: 'l wopt' }, 'Paid by'), el('th', {}, 'Amount'))),
     el('tbody', {}, book.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager, STATE[w.state] ? el('span', { class: 'pill wst-' + w.state }, STATE[w.state]) : null, opts.calc !== false && w.calc ? el('div', { class: 'calc' }, w.calc) : null, el('div', { class: 'calc wmob' }, 'Paid by ', rn(w.payer))),
       el('td', { class: 'l wopt' }, rn(w.payer)),
-      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? (w.amount || (w.count || (w.who || []).length) ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : fR(w.rate * (w.fx || 1)) + ' each?') : '–') : w.state === 'lost' ? 'R0' : fR(w.zar))))));
+      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && w.pot ? fR(w.pot) + '?' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? (w.amount || (w.count || (w.who || []).length) ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : fR(w.rate * (w.fx || 1)) + ' each?') : '–') : w.state === 'lost' ? 'R0' : fR(w.zar))))));
 }
 function statStrip(box, t) {
   box.replaceChildren(
@@ -1140,8 +1164,9 @@ function drawMoney() {
     book.forEach(w => {
       if (w.rule === 'if_ahead_alltime') { const [[a], [b]] = w.who, all = n => d3.sum(HIST.runs, r => r[1] === n ? r[3] : 0), ka = all(a), kb = all(b); w.calc = `All time so far: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km, so ${fKm(Math.abs(kb - ka))} km ${ka > kb ? 'ahead' : 'to go'}`; }
       else if (w.rule === 'per_day_beat') w.calc = `${START}. Each day compared with ${DATA.year}: R100 if club km for the day is higher, R100 if more runners come to the hosted run (up to R200 a day)`;
+      else if (['per_km_over', 'per_day_run', 'if_total'].includes(w.rule)) w.calc = w.note ? START + '. ' + w.note : START;
       else if (w.rule === 'if_100') w.calc = w.note ? START + '. ' + w.note : START;
-      else if (['per_new_finisher'].includes(w.rule) || w.state === 'counting') w.calc = w.note ? START + '. ' + w.note : START;
+      else if (['per_new_finisher'].includes(w.rule) || w.state === 'counting' || (w.rule === 'per_km' && w.who.length)) w.calc = w.note ? START + '. ' + w.note : START;
       w.zar = 0; w.state = 'pending';
     });
     $('m-next-note').textContent = `${NB.length} wagers in so far. They're worked out from the results each morning once the challenge starts; "open" ones pay out only if they happen.${fxNote(NB)} Got one? Post it in the WhatsApp group.`;

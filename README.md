@@ -49,6 +49,10 @@ Columns: no, wager, payer, rule, who, day, rate, currency, fx, km, count, amount
 | rule | pays | uses |
 |---|---|---|
 | fixed | amount | amount |
+| per_km_over | rate × km above `over` km on each day, for the names in `who` | rate, who, over |
+| per_day_run | rate × days each name in `who` logs a run or walk | rate, who |
+| per_hosted | rate × hosted runs the name is on the attendance list for (`Name:1-4` limits the days) | rate, who |
+| if_total | amount if the names in `who` reach `over` km between them | who, over, amount |
 | per_day_beat | rate × days that beat last year on club km and/or hosted-run turnout | rate |
 | per_km | rate × km of the names in `who` (`Name:1-3` = days 1 to 3 only), or the `km` column when the km can't come from Strava (e.g. "run together") | rate, who or km, currency, fx |
 | per_count | rate × `count` (e.g. dinner head count) | rate, count |
@@ -58,7 +62,7 @@ Columns: no, wager, payer, rule, who, day, rate, currency, fx, km, count, amount
 | if_ahead_alltime | amount if the first name in `who` passes the second on all-time 10/10 km | who, amount |
 | if_yes | amount (or rate × count, or rate × names in `who`) when `status` is yes (no = lost, blank = open) | amount, status |
 
-Non-rand pledges: set `currency` (EUR) and `fx` (rand per unit). Open conditional wagers don't count towards the pledged total until they happen.
+Non-rand pledges: set `currency` (EUR) and `fx` (rand per unit). A counting wager with status `pending` (a crown, a video) is worked out but not owed until it's confirmed: set status to yes. Open conditional wagers don't count towards the pledged total until they happen.
 
 ## Name aliases (data/2026/aliases.csv)
 
