@@ -102,6 +102,11 @@ dialog#runner::backdrop { background: rgba(0,0,0,.55); }
 .r-strip div { border: 1px solid var(--line); text-align: center; padding: 6px 0; font-size: 13px; }
 .r-strip small { display: block; color: var(--muted); font-size: 11px; }
 .r-aw { margin: 0; padding-left: 1.1rem; } .r-aw li { margin: 3px 0; } .r-aw span { color: var(--muted); }
+.partner-intro { border-left: 4px solid var(--gold); padding: 10px 14px; background: color-mix(in srgb, var(--gold) 10%, transparent); font-size: 15px; margin: 4px 0 8px; }
+.partner { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--line); font-size: 14px; line-height: 1.45; }
+.partner.joins { border-style: solid; border-color: var(--gold); }
+.partner .ptag { font-family: "Saira Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 13px; color: var(--gold-text); letter-spacing: .03em; }
+.partner a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 3px; }
 .share-run { padding: 4px 18px 18px; } .share-run textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; line-height: 1.4; padding: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); resize: vertical; }
 .cal { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .cal button, .cal a { font: inherit; font-size: 14px; font-weight: 600; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); padding: 5px 10px; cursor: pointer; text-decoration: none; }
@@ -310,6 +315,7 @@ footer b { color: var(--gold); }
       <h2>Hosted runs</h2>
       <p class="note">Weekdays start at 05:00 and weekends at 06:30. Meeting points, routes and treats are added as hosts send them. Arrive 10 minutes early and name your run “RJ 10/10 Challenge - Day n”.</p>
     </div>
+    <div class="partner-intro" id="h-partner" hidden></div>
     <div class="cal"><button type="button" id="h-all">Add all 10 runs to my calendar</button></div>
     <div class="hosts" id="h-list"></div>
   </section>
@@ -864,7 +870,22 @@ function drawDays() {
   cumChart(N); barChart(N); leaderboard('d', S, N);
   $('recap').value = recap(N, S, T, crews(S));
 }
+// partner club (Bedfordview Athletics / BCC): joins some hosted runs, runs its own on the other days
+const PARTNERS = DATA.partners || [], partnerOn = d => PARTNERS.find(p => p.day === +d);
+const PNAME = 'Bedfordview Athletics (BCC)';
+function partnerBox(day) {
+  const p = partnerOn(day); if (!p) return null;
+  if (p.joins_rj) return el('div', { class: 'partner joins' }, el('b', {}, PNAME), ' runs this one with us.');
+  const lk = (href, txt) => href ? el('a', { href, target: '_blank', rel: 'noopener' }, txt) : txt;
+  return el('div', { class: 'partner alt' }, el('div', { class: 'ptag' }, 'Or join ' + PNAME),
+    el('div', {}, el('b', {}, p.name), ` · ${p.time || ''} · ${p.km ? p.km + ' km' : ''}`.replace(/ · $/, '')),
+    el('div', {}, 'Meet: ', lk(p.meeting_url, p.meeting_point || 'To be confirmed'), p.note ? ` (${p.note.toLowerCase()})` : ''),
+    p.route_url ? el('div', {}, lk(p.route_url, 'View their route')) : null);
+}
 function drawHosts() {
+  const own = PARTNERS.filter(p => !p.joins_rj).length, joins = PARTNERS.filter(p => p.joins_rj).map(p => p.day);
+  if (PARTNERS.length) { const hp = $('h-partner'); hp.hidden = false; hp.replaceChildren(el('b', {}, 'Running with our sister club. '),
+    `${PNAME} is doing the 10/10 with us. They join our hosted runs on Day${joins.length === 1 ? '' : 's'} ${joins.length > 1 ? joins.slice(0, -1).join(', ') + ' and ' + joins.at(-1) : joins.join('')}, and host their own 10 km run on the other ${own} days. Every one of their runs is open to RJ runners too: pick whichever start is closest. Your km count either way, as long as you're in the RJAC Strava club and name your run “RJ 10/10 Challenge - Day n”.`); }
   $('h-list').replaceChildren(...DATA.hosts.map(h => el('div', { class: 'host' + (h.weekday === 'Sat' || h.weekday === 'Sun' ? ' weekend' : '') },
     el('div', { class: 'hd' }, el('span', {}, 'Day ' + h.day), el('span', {}, DATES[h.day - 1])),
     el('div', { class: 'bd' }, el('div', { class: 'who' }, h.host),
@@ -872,6 +893,7 @@ function drawHosts() {
         el('dt', {}, 'Route'), el('dd', {}, h.route === 'TBC' ? 'To be confirmed' : h.route_url ? el('a', { href: h.route_url, target: '_blank', rel: 'noopener' }, h.route) : h.route), el('dt', {}, 'Treats'), el('dd', {}, h.treats === 'TBC' ? 'A surprise' : h.treats),
         (DATA.attendance || {})[h.day] ? [el('dt', {}, 'Turnout'), el('dd', {}, DATA.attendance[h.day].length + ' ran')] : null,
         el('dt', {}, 'Last year'), el('dd', {}, h.turnout_2025 + ' ran on Day ' + h.day)),
+      partnerBox(h.day),
       el('div', { class: 'cal' }, (() => { const b = el('button', { type: 'button' }, 'Add to calendar'); b.onclick = () => icsDownload([h], `rj1010-day${h.day}.ics`); return b; })(),
         el('a', { href: gcal(h), target: '_blank', rel: 'noopener' }, 'Google Calendar'),
         (() => { const b = el('button', { type: 'button', 'aria-expanded': 'false' }, 'Share run'); b.onclick = () => shareRun(h, b); return b; })())))));
@@ -885,6 +907,9 @@ function runMessage(h) {
     '🗺️ Route', tbc(h.route) ? 'To be confirmed' : (h.route_url || h.route), '',
     '📍 Meeting point:', tbc(h.meeting_point) ? 'To be confirmed' : h.meeting_point];
   if (!tbc(h.meeting_point) && h.meeting_url) L.push(h.meeting_url);
+  const pa = partnerOn(h.day);
+  if (pa && pa.joins_rj) L.push('', `🤝 ${PNAME} runs this one with us.`);
+  else if (pa) L.push('', `🔁 Or join ${PNAME}: ${pa.name}, ${pa.time}, ${pa.km} km from ${pa.meeting_point}${pa.note ? ' (' + pa.note.toLowerCase() + ')' : ''}`, pa.route_url || pa.meeting_url || '');
   L.push('', `🍪☕ Post-run treats: ${tbc(h.treats) ? 'To be confirmed' : h.treats}`, '',
     `Name your run "RJ 10/10 Challenge - Day ${h.day}"`, `All hosted runs: https://${SITE}/#hosts`, '#ForTheKids');
   return L.join('\n');

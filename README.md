@@ -28,6 +28,7 @@ Add `--final` from 07:00 on Saturday 12 December. Before 2 December it refuses t
 | `extras.csv` | name, kind, owner, day, km | Kids (`kid`) and pets (`pet`) without Strava, one row per day; their R1/km and R2 shortfall go on the parent's or owner's bill |
 | `participants.csv` | name | Sign someone up by hand (they never rename their runs). Everyone else signs up by naming any run in the 10 days "RJ 10/10 ..."; build with `--everyone` to count all club members |
 | `strava_ids.csv` | name, athlete_id | Club roster from Kobus, for the Strava profile link on each runner's card (the export's own ids take precedence) |
+| `partners.csv` | day, club, joins_rj, time, name, meeting_point, meeting_url, route_url, km, note | Bedfordview Athletics (BCC): `yes` = joins our hosted run that day; otherwise their own run, shown as an alternative on the host card |
 | `hosts.csv` | day, date, weekday, time, host, meeting_point, meeting_url, route, route_url, treats, turnout_2025 | Hosted-run details as hosts send them |
 
 Names must match the Strava name. Words typed in capitals are tidied automatically.

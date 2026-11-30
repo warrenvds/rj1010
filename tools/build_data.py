@@ -174,6 +174,14 @@ if os.path.exists(roster):
             if (r.get('athlete_id') or '').strip().isdigit(): ids[tidy(r['name'])] = r['athlete_id'].strip()
 ids.update(globals().get('export_ids', {}))
 D['strava'] = {n: i for n, i in ids.items() if n in {a[0] for a in D['acts']}}
+# partner clubs (Bedfordview Athletics / BCC): which hosted runs they join, and their own runs on the other days
+pp = os.path.join(side, 'partners.csv') if os.path.exists(os.path.join(side, 'partners.csv')) else os.path.join(HERE, '..', 'data', '2026', 'partners.csv')
+D['partners'] = []
+if os.path.exists(pp):
+    with open(pp, newline='', encoding='utf-8-sig') as fh:
+        for r in csv.DictReader(fh):
+            if None in r or not (r.get('day') or '').isdigit(): sys.exit('partners.csv is damaged: one row per day with the same columns (quote any value that has a comma)')
+            D['partners'].append(dict(r, day=int(r['day']), joins_rj=(r.get('joins_rj') or '').lower() == 'yes'))
 for w in D['wagers']: check(w['payer'], 'wager payer')
 for n in D.get('payments', {}): check(n, 'payment')
 for n in D.get('crews', {}): check(n, 'crew')
