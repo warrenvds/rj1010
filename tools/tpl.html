@@ -514,7 +514,7 @@ function ledger(N) {
 }
 
 // ---------- wagers: each row carries a rule, worked out live (data/<year>/wagers.csv) ----------
-const CUR = { ZAR: 'R', EUR: '€', GBP: '£', USD: '$' };
+const CUR = { ZAR: 'R', EUR: '€', GBP: '£', USD: '$', CNY: '¥' };
 const fM = (v, c) => (CUR[c] || c + ' ') + d3.format(v % 1 ? ',.2f' : ',.0f')(v);
 const listAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a.join('');
 const fname = n => n.split(' ')[0];
@@ -539,6 +539,17 @@ function wagerCalc(w, N, S, OFF) {
     if (N < d || !n) return out(0, `Counted from the Day ${d} attendance list`, 'pending');
     return out(rate * n * fx, `${fM(rate, c)} × ${n} runner${n === 1 ? '' : 's'} on Day ${d}${rands(rate * n)}`, 'counting');
   }
+  if (rule === 'per_day_beat') {   // per day: club km beat the same day last year, and/or the hosted run had more runners than last year
+    const hit = [];
+    for (let d = 1; d <= N; d++) {
+      const prev = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] === d ? r[3] : 0), now = d3.sum(ACTS, x => x[1] === d ? x[2] : 0);
+      const h = (DATA.hosts || []).find(h => +h.day === d), att = ((DATA.attendance || {})[d] || []).length, pa = h ? +h.turnout_2025 || 0 : 0;
+      const why = [now > prev ? 'km' : '', att && att > pa ? 'runners' : ''].filter(Boolean);
+      if (why.length) hit.push(`D${d} ${why.join(' + ')}`);
+    }
+    if (!N) return out(0, `Each day: club km vs ${PREVYEAR}, hosted-run turnout vs ${PREVYEAR}`, 'pending');
+    return out(rate * hit.length * fx, `${fM(rate, c)} × ${hit.length} day${hit.length === 1 ? '' : 's'} beaten${hit.length ? ' (' + hit.join(', ') + ')' : ''}${done ? '' : ' so far'}`, hit.length ? 'counting' : 'pending');
+  }
   if (rule === 'per_new_finisher') {
     const ex = new Set([...Object.keys(EXTRAS), ...(HIST.pets || [])]);
     const f = S.filter(r => r.isNew && r.off >= 100 && !ex.has(r.a)).map(r => r.a), live = S.filter(r => r.isNew && !ex.has(r.a)).length;
@@ -556,11 +567,14 @@ function wagerCalc(w, N, S, OFF) {
     return out(met ? w.amount * fx : 0, `All time: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km. ${met ? fname(a) + ' is ahead by ' + fKm(ka - kb) + ' km' : fKm(kb - ka) + ' km to go'}`, met ? 'won' : done ? 'lost' : 'pending');
   }
   if (rule === 'if_yes') {
+    const amt = w.amount || rate * (w.count || who.length), each = !w.amount && rate ? `${fM(rate, c)} × ${w.count || who.length}. ` : '';
     const st = w.status === 'yes' ? 'won' : w.status === 'no' ? 'lost' : 'pending';
-    return out(st === 'won' ? w.amount * fx : 0, st === 'won' ? 'It happened' : st === 'lost' ? "Didn't happen" : (w.note || 'Not yet'), st);
+    const conv = c === 'ZAR' ? '' : ` (${fM(amt, c)} at R${d3.format('.2f')(fx)}/${CUR[c] || c})`;
+    return out(st === 'won' ? amt * fx : 0, each + (st === 'won' ? 'It happened' : st === 'lost' ? "Didn't happen" : (w.note || 'Not yet')) + conv, st);
   }
   return out(w.amount || 0, '', 'fixed');
 }
+const fxNote = B => { const m = new Map(B.filter(w => w.cur && w.cur !== 'ZAR').map(w => [w.cur, w.fx])); return m.size ? ' Foreign pledges are converted at ' + listAnd([...m].map(([c, f]) => `R${d3.format('.2f')(f)} per ${c === 'EUR' ? 'euro' : c === 'CNY' ? 'yuan' : c}`)) + ' (rates at 30 Nov).' : ''; };
 const _wb = new Map();
 function wagerBook(N, list = DATA.wagers || []) {
   if (list === DATA.wagers && _wb.has(N)) return _wb.get(N);
@@ -573,7 +587,7 @@ function wagerTable(id, book, opts = {}) {
   $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', { class: 'l wopt' }, 'Paid by'), el('th', {}, 'Amount'))),
     el('tbody', {}, book.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager, STATE[w.state] ? el('span', { class: 'pill wst-' + w.state }, STATE[w.state]) : null, opts.calc !== false && w.calc ? el('div', { class: 'calc' }, w.calc) : null, el('div', { class: 'calc wmob' }, 'Paid by ', rn(w.payer))),
       el('td', { class: 'l wopt' }, rn(w.payer)),
-      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? fR(w.amount * (w.fx || 1)) + '?' : '–') : w.state === 'lost' ? 'R0' : fR(w.zar))))));
+      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : '–') : w.state === 'lost' ? 'R0' : fR(w.zar))))));
 }
 function statStrip(box, t) {
   box.replaceChildren(
@@ -1116,7 +1130,7 @@ function drawMoney() {
   owesTable();
   const WB = wagerBook(LATEST), hasRules = WB.some(w => w.rule && w.rule !== 'fixed');
   $('m-wagers-h').textContent = DATA.preview ? `The ${DATA.year} wager book` : 'The wager book';
-  $('m-wagers-note').textContent = hasRules ? `${WB.length} wagers. Amounts update with each morning's results; "open" ones pay out only if they happen.${WB.some(w => w.cur && w.cur !== 'ZAR') ? ' Euro pledges are converted at R' + d3.format('.2f')(WB.find(w => w.cur !== 'ZAR').fx) + ' per euro (rate on 30 Nov).' : ''}` : 'Every side bet and what it came to.';
+  $('m-wagers-note').textContent = hasRules ? `${WB.length} wagers. Amounts update with each morning's results; "open" ones pay out only if they happen.${fxNote(WB)}` : 'Every side bet and what it came to.';
   wagerTable('m-wagers', WB, { calc: hasRules });
   const NB = DATA.book_next || [];
   $('m-next-wrap').hidden = !(DATA.preview && NB.length);
@@ -1125,11 +1139,12 @@ function drawMoney() {
     const START = 'Counting starts Tuesday 1 December';
     book.forEach(w => {
       if (w.rule === 'if_ahead_alltime') { const [[a], [b]] = w.who, all = n => d3.sum(HIST.runs, r => r[1] === n ? r[3] : 0), ka = all(a), kb = all(b); w.calc = `All time so far: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km, so ${fKm(Math.abs(kb - ka))} km ${ka > kb ? 'ahead' : 'to go'}`; }
+      else if (w.rule === 'per_day_beat') w.calc = `${START}. Each day compared with ${DATA.year}: club km for the day, and runners at the hosted run`;
       else if (w.rule === 'if_100') w.calc = w.note ? START + '. ' + w.note : START;
       else if (['per_new_finisher'].includes(w.rule) || w.state === 'counting') w.calc = w.note ? START + '. ' + w.note : START;
       w.zar = 0; w.state = 'pending';
     });
-    $('m-next-note').textContent = `${NB.length} wagers in so far. They're worked out from the results each morning once the challenge starts. Got one? Post it in the WhatsApp group.`;
+    $('m-next-note').textContent = `${NB.length} wagers in so far. They're worked out from the results each morning once the challenge starts; "open" ones pay out only if they happen.${fxNote(NB)} Got one? Post it in the WhatsApp group.`;
     wagerTable('m-next', book);
   }
 }

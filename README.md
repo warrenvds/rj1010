@@ -49,13 +49,14 @@ Columns: no, wager, payer, rule, who, day, rate, currency, fx, km, count, amount
 | rule | pays | uses |
 |---|---|---|
 | fixed | amount | amount |
+| per_day_beat | rate × days that beat last year on club km and/or hosted-run turnout | rate |
 | per_km | rate × km of the names in `who` (`Name:1-3` = days 1 to 3 only), or the `km` column when the km can't come from Strava (e.g. "run together") | rate, who or km, currency, fx |
 | per_count | rate × `count` (e.g. dinner head count) | rate, count |
 | per_attendee | rate × runners on the `day` attendance list | rate, day |
 | per_new_finisher | rate × first-timers who reach 100 km | rate |
 | if_100 | amount if everyone in `who` reaches 100 km (`TBC` = name still to come) | who, amount |
 | if_ahead_alltime | amount if the first name in `who` passes the second on all-time 10/10 km | who, amount |
-| if_yes | amount when `status` is yes (no = lost, blank = open) | amount, status |
+| if_yes | amount (or rate × count, or rate × names in `who`) when `status` is yes (no = lost, blank = open) | amount, status |
 
 Non-rand pledges: set `currency` (EUR) and `fx` (rand per unit). Open conditional wagers don't count towards the pledged total until they happen.
 
