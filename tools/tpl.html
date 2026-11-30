@@ -84,7 +84,8 @@ h3 { font-size: 17px; font-weight: 600; margin: 0; }
 .tbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .tbar input { font: inherit; padding: 6px 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); flex: 1 1 12rem; max-width: 22rem; min-width: 0; }
 .cnt { color: var(--muted); font-size: 13px; }
-@media (max-width: 560px) { #m-owe .opt { display: none; } }
+@media (max-width: 560px) { #m-owe .opt { display: none; } #m-wagers .wopt, #m-next .wopt { display: none; } }
+.wmob { display: none; } @media (max-width: 560px) { .wmob { display: block; } }
 .rn { font: inherit; font-weight: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .rn:hover { text-decoration-color: var(--gold); }
 dialog#runner { border: 0; padding: 0; width: min(720px, 100vw); max-width: 100vw; max-height: 100dvh; background: var(--paper); color: var(--ink); }
@@ -135,6 +136,8 @@ td.day { min-width: 2.3rem; font-size: 13px; }
 td.tot { font-weight: 700; }
 td.fin { color: var(--ok); }
 .crew { color: var(--muted); }
+.calc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.pill.wst-won { color: var(--good, #2e7d32); } .pill.wst-lost { color: var(--muted); } .pill.wst-pending { color: var(--gold-text); }
 .pill { display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid currentColor; padding: 0 5px; margin-left: 5px; vertical-align: 1px; color: var(--gold-text); }
 .wrapcell { white-space: normal; min-width: 14rem; }
 
@@ -403,9 +406,14 @@ footer b { color: var(--gold); }
       <div class="scroll"><table id="m-owe"></table></div>
     </div>
     <div>
-      <h2>The wager book</h2>
-      <p class="note">Every side bet and what it came to.</p>
+      <h2 id="m-wagers-h">The wager book</h2>
+      <p class="note" id="m-wagers-note">Every side bet and what it came to.</p>
       <div class="scroll"><table id="m-wagers"></table></div>
+    </div>
+    <div id="m-next-wrap" hidden>
+      <h2>2026 wager book</h2>
+      <p class="note" id="m-next-note"></p>
+      <div class="scroll"><table id="m-next" class="wbook"></table></div>
     </div>
   </section>
 </div></main>
@@ -475,7 +483,7 @@ function standings(N) {
   return rows;
 }
 function totals(N, S) {
-  const km = d3.sum(S, r => r.total), OFF = Object.values(officialKm(N)), offKm = d3.sum(OFF), wag = d3.sum(DATA.wagers, w => w.amount || 0);
+  const km = d3.sum(S, r => r.total), OFF = Object.values(officialKm(N)), offKm = d3.sum(OFF), wag = d3.sum(wagerBook(N), w => w.zar || 0);
   const r2 = N === 10 ? d3.sum(OFF, k => 2 * Math.max(0, 100 - k)) : 0;
   const prevKm = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] >= 1 && r[2] <= N ? r[3] : 0);
   return { N, km, runners: S.length, onPace: S.filter(r => r.off >= 10 * N).length, every: S.filter(r => r.run === N).length,
@@ -499,10 +507,73 @@ function ledger(N) {
     if (o) { const r = get(o); r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0; (r.fam ||= []).push([a, k]); continue; }   // kids and pets: their R1/km and R2 shortfall go on the parent's or owner's bill
     const r = get(a); r.km = k; r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0;
   }
-  for (const w of DATA.wagers) if (w.payer && w.amount) get(w.payer).wag += w.amount;
+  for (const w of wagerBook(N)) if (w.payer && w.zar) get(w.payer).wag += w.zar;
   for (const [a, v] of Object.entries(PAY)) get(a).paid += v;
   for (const r of rows.values()) { r.r1 = Math.round(r.r1); r.r2 = Math.round(r.r2); r.due = r.r1 + r.r2 + r.wag; r.status = r.due <= 0 && r.paid > 0 ? 'Donation' : r.paid >= r.due - 0.5 ? 'Paid' : r.paid > 0 ? 'Part paid' : 'Outstanding'; }
   return [...rows.values()].sort((x, y) => y.due - x.due || y.paid - x.paid);
+}
+
+// ---------- wagers: each row carries a rule, worked out live (data/<year>/wagers.csv) ----------
+const CUR = { ZAR: 'R', EUR: '€', GBP: '£', USD: '$' };
+const fM = (v, c) => (CUR[c] || c + ' ') + d3.format(v % 1 ? ',.2f' : ',.0f')(v);
+const listAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a.join('');
+const fname = n => n.split(' ')[0];
+function wagerCalc(w, N, S, OFF) {
+  const rule = w.rule || 'fixed', who = w.who || [], c = w.cur || 'ZAR', fx = w.fx || 1, rate = w.rate || 0;
+  const done = N === 10, known = n => n in OFF || S.some(r => r.a === n);
+  const rands = v => c === 'ZAR' ? '' : ` = ${fM(v, c)} at R${d3.format('.2f')(fx)}/${CUR[c] || c}`;
+  const out = (zar, calc, state) => ({ ...w, zar: Math.round(zar), calc, state });
+  if (rule === 'fixed') return out(w.amount || 0, '', 'fixed');
+  if (rule === 'per_km' || rule === 'per_count') {
+    const unit = rule === 'per_km' ? 'km' : '';
+    let n, parts = '';
+    if (rule === 'per_count') n = w.count;
+    else if (w.km != null) n = w.km;
+    else if (who.length) { const per = who.map(([a, d1, d2]) => [a, d3.sum(ACTS.filter(x => x[0] === a && x[1] <= N && x[1] >= d1 && x[1] <= d2), x => x[2])]); n = d3.sum(per, p => p[1]); if (per.length > 1) parts = ' (' + per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(', ') + ')'; }
+    if (n == null) return out(0, w.note || 'Count to come', 'pending');
+    const v = rate * n;
+    return out(v * fx, `${fM(rate, c)} × ${rule === 'per_km' ? fKm(n) + ' km' : fInt(n)}${parts}${rands(v)}${done ? '' : ' so far'}`, 'counting');
+  }
+  if (rule === 'per_attendee') {
+    const d = w.day, n = ((DATA.attendance || {})[d] || []).length;
+    if (N < d || !n) return out(0, `Counted from the Day ${d} attendance list`, 'pending');
+    return out(rate * n * fx, `${fM(rate, c)} × ${n} runner${n === 1 ? '' : 's'} on Day ${d}${rands(rate * n)}`, 'counting');
+  }
+  if (rule === 'per_new_finisher') {
+    const ex = new Set([...Object.keys(EXTRAS), ...(HIST.pets || [])]);
+    const f = S.filter(r => r.isNew && r.off >= 100 && !ex.has(r.a)).map(r => r.a), live = S.filter(r => r.isNew && !ex.has(r.a)).length;
+    return out(rate * f.length * fx, `${fM(rate, c)} × ${f.length} first-timer${f.length === 1 ? '' : 's'} at 100 km${f.length && f.length <= 6 ? ' (' + listAnd(f.map(fname)) + ')' : ''}${done ? '' : ` so far, ${live} first-timer${live === 1 ? '' : 's'} running`}`, f.length ? 'counting' : 'pending');
+  }
+  if (rule === 'if_100') {
+    const st = who.map(([a]) => [a, known(a), OFF[a] || 0]), tbc = a => /^tbc$/i.test(a);
+    const met = st.length && st.every(x => x[1] && x[2] >= 100);
+    const calc = st.filter(([a]) => !tbc(a)).map(([a, k, km]) => k ? `${fname(a)} ${fKm(km)} of 100 km` : `${a}: no km yet`).join(', ') + (w.note && !met ? '. ' + w.note : '');
+    return out(met ? w.amount * fx : 0, calc, met ? 'won' : done ? 'lost' : 'pending');
+  }
+  if (rule === 'if_ahead_alltime') {
+    const [[a], [b]] = who, all = n => d3.sum(PRIOR, r => r[1] === n ? r[3] : 0) + (OFF[n] || 0);
+    const ka = all(a), kb = all(b), met = ka > kb;
+    return out(met ? w.amount * fx : 0, `All time: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km. ${met ? fname(a) + ' is ahead by ' + fKm(ka - kb) + ' km' : fKm(kb - ka) + ' km to go'}`, met ? 'won' : done ? 'lost' : 'pending');
+  }
+  if (rule === 'if_yes') {
+    const st = w.status === 'yes' ? 'won' : w.status === 'no' ? 'lost' : 'pending';
+    return out(st === 'won' ? w.amount * fx : 0, st === 'won' ? 'It happened' : st === 'lost' ? "Didn't happen" : (w.note || 'Not yet'), st);
+  }
+  return out(w.amount || 0, '', 'fixed');
+}
+const _wb = new Map();
+function wagerBook(N, list = DATA.wagers || []) {
+  if (list === DATA.wagers && _wb.has(N)) return _wb.get(N);
+  const S = standings(N), OFF = officialKm(N), r = list.map(w => wagerCalc(w, N, S, OFF));
+  if (list === DATA.wagers) _wb.set(N, r);
+  return r;
+}
+const STATE = { pending: 'open', won: 'won', lost: 'lost' };
+function wagerTable(id, book, opts = {}) {
+  $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', { class: 'l wopt' }, 'Paid by'), el('th', {}, 'Amount'))),
+    el('tbody', {}, book.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager, STATE[w.state] ? el('span', { class: 'pill wst-' + w.state }, STATE[w.state]) : null, opts.calc !== false && w.calc ? el('div', { class: 'calc' }, w.calc) : null, el('div', { class: 'calc wmob' }, 'Paid by ', rn(w.payer))),
+      el('td', { class: 'l wopt' }, rn(w.payer)),
+      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? fR(w.amount * (w.fx || 1)) + '?' : '–') : w.state === 'lost' ? 'R0' : fR(w.zar))))));
 }
 function statStrip(box, t) {
   box.replaceChildren(
@@ -885,7 +956,7 @@ function partnerBox(day) {
 function drawHosts() {
   const own = PARTNERS.filter(p => !p.joins_rj).length, joins = PARTNERS.filter(p => p.joins_rj).map(p => p.day);
   if (PARTNERS.length) { const hp = $('h-partner'); hp.hidden = false; hp.replaceChildren(el('b', {}, 'Running with our sister club. '),
-    `${PNAME} is doing the 10/10 with us. They join our hosted runs on Day${joins.length === 1 ? '' : 's'} ${joins.length > 1 ? joins.slice(0, -1).join(', ') + ' and ' + joins.at(-1) : joins.join('')}, and host their own 10 km run on the other ${own} days. Every one of their runs is open to RJ runners too: pick whichever start is closest. Your km count either way, as long as you're in the RJAC Strava club and name your run “RJ 10/10 Challenge - Day n”.`); }
+    `${PNAME} is doing the 10/10 with us. They join our hosted runs on Day${joins.length === 1 ? '' : 's'} ${joins.length > 1 ? joins.slice(0, -1).join(', ') + ' and ' + joins.at(-1) : joins.join('')}, and host their own 10 km run on the other ${own} days. Every one of their runs is open to RJ runners too: pick whichever start is closest. BCC runners are part of the 10/10 like everyone else: join the RJAC Strava club, name your run “RJ 10/10 Challenge - Day n”, and you’re on the leaderboard, with the same R1 per km and R2 per km short of 100 for the kids.`); }
   $('h-list').replaceChildren(...DATA.hosts.map(h => el('div', { class: 'host' + (h.weekday === 'Sat' || h.weekday === 'Sun' ? ' weekend' : '') },
     el('div', { class: 'hd' }, el('span', {}, 'Day ' + h.day), el('span', {}, DATES[h.day - 1])),
     el('div', { class: 'bd' }, el('div', { class: 'who' }, h.host),
@@ -1043,8 +1114,24 @@ function drawMoney() {
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(T.wag)), el('div', { class: 'l' }, 'wagers booked')));
   histChart();
   owesTable();
-  $('m-wagers').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', { class: 'l' }, 'Paid by'), el('th', {}, 'Amount'))),
-    el('tbody', {}, DATA.wagers.map(w => el('tr', {}, el('td', { class: 'l' }, w.no), el('td', { class: 'l wrapcell' }, w.wager), el('td', { class: 'l' }, rn(w.payer)), el('td', { class: 'tot' }, fR(w.amount))))));
+  const WB = wagerBook(LATEST), hasRules = WB.some(w => w.rule && w.rule !== 'fixed');
+  $('m-wagers-h').textContent = DATA.preview ? `The ${DATA.year} wager book` : 'The wager book';
+  $('m-wagers-note').textContent = hasRules ? `${WB.length} wagers. Amounts update with each morning's results; "open" ones pay out only if they happen.${WB.some(w => w.cur && w.cur !== 'ZAR') ? ' Euro pledges are converted at R' + d3.format('.2f')(WB.find(w => w.cur !== 'ZAR').fx) + ' per euro (rate on 30 Nov).' : ''}` : 'Every side bet and what it came to.';
+  wagerTable('m-wagers', WB, { calc: hasRules });
+  const NB = DATA.book_next || [];
+  $('m-next-wrap').hidden = !(DATA.preview && NB.length);
+  if (DATA.preview && NB.length) {
+    const OFF0 = {}, book = NB.map(w => ({ ...wagerCalc(w, 0, [], OFF0) }));
+    const START = 'Counting starts Tuesday 1 December';
+    book.forEach(w => {
+      if (w.rule === 'if_ahead_alltime') { const [[a], [b]] = w.who, all = n => d3.sum(HIST.runs, r => r[1] === n ? r[3] : 0), ka = all(a), kb = all(b); w.calc = `All time so far: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km, so ${fKm(Math.abs(kb - ka))} km ${ka > kb ? 'ahead' : 'to go'}`; }
+      else if (w.rule === 'if_100') w.calc = w.note ? START + '. ' + w.note : START;
+      else if (['per_new_finisher'].includes(w.rule) || w.state === 'counting') w.calc = w.note ? START + '. ' + w.note : START;
+      w.zar = 0; w.state = 'pending';
+    });
+    $('m-next-note').textContent = `${NB.length} wagers in so far. They're worked out from the results each morning once the challenge starts. Got one? Post it in the WhatsApp group.`;
+    wagerTable('m-next', book);
+  }
 }
 const oweSort = { k: 'due', dir: -1 };
 function owesTable() {

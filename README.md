@@ -40,3 +40,25 @@ Names must match the Strava name. Words typed in capitals are tidied automatical
 ## Visit counts
 
 The GitHub site sends one small anonymous count per tab view (tab, phone or desktop, WhatsApp or direct, first visit of the day) to the `rj1010_hits` table in Supabase project WvdS. No names, IP addresses, cookies or IDs. The page's key can only add rows, never read them. Counting is off on the claude.ai copy, in automated tests, and on any device that has opened the site once with `?nostat`.
+
+
+## Wagers (data/2026/wagers.csv)
+
+Columns: no, wager, payer, rule, who, day, rate, currency, fx, km, count, amount, status, note. The page works each one out from the morning's results and shows the sum under the wager.
+
+| rule | pays | uses |
+|---|---|---|
+| fixed | amount | amount |
+| per_km | rate × km of the names in `who` (`Name:1-3` = days 1 to 3 only), or the `km` column when the km can't come from Strava (e.g. "run together") | rate, who or km, currency, fx |
+| per_count | rate × `count` (e.g. dinner head count) | rate, count |
+| per_attendee | rate × runners on the `day` attendance list | rate, day |
+| per_new_finisher | rate × first-timers who reach 100 km | rate |
+| if_100 | amount if everyone in `who` reaches 100 km (`TBC` = name still to come) | who, amount |
+| if_ahead_alltime | amount if the first name in `who` passes the second on all-time 10/10 km | who, amount |
+| if_yes | amount when `status` is yes (no = lost, blank = open) | amount, status |
+
+Non-rand pledges: set `currency` (EUR) and `fx` (rand per unit). Open conditional wagers don't count towards the pledged total until they happen.
+
+## Name aliases (data/2026/aliases.csv)
+
+strava_name,name. Maps a Strava display name to the name used in past years so history, profiles and the first-timer tag line up (e.g. Diego Raul Hamuy Blanco -> Diego Hamuy Blanco).

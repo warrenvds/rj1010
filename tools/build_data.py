@@ -42,7 +42,17 @@ def tidy(name):
         if (w.isupper() and len(w) > 1) or w.islower():
             w = w.lower() if (i and w.lower() in keep) else '-'.join(x[:1].upper() + x[1:].lower() for x in w.split('-'))
         out.append(w)
-    return ' '.join(out)
+    n = ' '.join(out)
+    return ALIAS.get(n.lower(), n)
+
+ALIAS = {}   # Strava name -> the name used in past years (aliases.csv), so history, profiles and first-timer tags line up
+def load_aliases(folder):
+    f = os.path.join(folder, 'aliases.csv')
+    if not os.path.exists(f): f = os.path.join(HERE, '..', 'data', '2026', 'aliases.csv')
+    if os.path.exists(f):
+        with open(f, newline='', encoding='utf-8-sig') as fh:
+            for r in csv.DictReader(fh):
+                if r.get('strava_name') and r.get('name'): ALIAS[re.sub(r'\s+', ' ', r['strava_name']).strip().lower()] = r['name'].strip()
 
 def num(x):
     try: return float(str(x).replace('R', '').replace(',', '').strip())
@@ -74,6 +84,7 @@ else:
     import openpyxl
     year = start.year
     side = A.side or os.path.join(HERE, '..', 'data', str(year))
+    load_aliases(side)
     ws = openpyxl.load_workbook(A.src, data_only=True)['Activities']
     rows = list(ws.iter_rows(values_only=True)); h = [str(c).strip() if c else c for c in rows[0]]
     need = {'athlete_name', 'activity_date', 'activity_type', 'distance_km', 'activity_id'}
@@ -134,15 +145,37 @@ else:
              window=f"{start:%A %-d} to {start + dt.timedelta(days=9):%A %-d %B}", note='')
 
 # hand-kept side files
+RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes'}
+def wager_row(r, i):
+    """One wager. rule says how the page works it out (see README); who = names split by ';' (Name:1-3 limits to days 1 to 3)."""
+    rule = (r.get('rule') or 'fixed').strip().lower()
+    if rule not in RULES: report.append(f"  wager {r.get('no')}: unknown rule '{rule}', shown as fixed"); rule = 'fixed'
+    who = []
+    for x in (r.get('who') or '').split(';'):
+        x = x.strip()
+        if not x: continue
+        m = re.match(r'(.+?)\s*:\s*(\d+)\s*-\s*(\d+)$', x)
+        who.append([tidy(m[1]), int(m[2]), int(m[3])] if m else [tidy(x), 1, 10])
+    day = r.get('day') or ''
+    return {'no': r.get('no') or str(i + 1), 'wager': r.get('wager', ''), 'payer': tidy(r.get('payer')), 'rule': rule, 'who': who,
+            'day': int(day) if day.isdigit() else None, 'rate': num(r.get('rate')) or 0, 'cur': (r.get('currency') or 'ZAR').upper(),
+            'fx': num(r.get('fx')) or 1, 'km': num(r.get('km')), 'count': num(r.get('count')), 'amount': num(r.get('amount')) or 0,
+            'status': (r.get('status') or '').lower(), 'note': r.get('note', '')}
 people = {a[0] for a in D['acts']}
 flagged = set()
 def check(name, where):
     if name and name not in people and name != 'Others' and (name, where) not in flagged:
         flagged.add((name, where)); report.append(f"  {where}: '{name}' has no activities yet (spelling? fine if they only pay)")
+if D.get('preview'):   # the replay page also lists this year's wager book as it fills up
+    load_aliases(os.path.join(HERE, '..', 'data', '2026'))
+    f26 = os.path.join(HERE, '..', 'data', '2026', 'wagers.csv')
+    if os.path.exists(f26):
+        with open(f26, newline='', encoding='utf-8-sig') as fh:
+            D['book_next'] = [wager_row({k.strip().lower(): (v or '').strip() for k, v in r.items() if k}, i) for i, r in enumerate(csv.DictReader(fh))]
 if A.src != '2025' or os.path.isdir(side):
     w = read('wagers.csv')
     if w or A.src != '2025':
-        D['wagers'] = [{'no': r.get('no', str(i + 1)), 'wager': r.get('wager', ''), 'payer': tidy(r.get('payer')), 'amount': num(r.get('amount')) or 0} for i, r in enumerate(w)]
+        D['wagers'] = [wager_row(r, i) for i, r in enumerate(w)]
     pay = read('payments.csv')
     if pay or A.src != '2025':
         D['payments'] = {}
@@ -182,7 +215,9 @@ if os.path.exists(pp):
         for r in csv.DictReader(fh):
             if None in r or not (r.get('day') or '').isdigit(): sys.exit('partners.csv is damaged: one row per day with the same columns (quote any value that has a comma)')
             D['partners'].append(dict(r, day=int(r['day']), joins_rj=(r.get('joins_rj') or '').lower() == 'yes'))
-for w in D['wagers']: check(w['payer'], 'wager payer')
+for w in D['wagers']:
+    check(w['payer'], 'wager payer')
+    for n, *_ in w.get('who', []): check(n, f"wager {w['no']}")
 for n in D.get('payments', {}): check(n, 'payment')
 for n in D.get('crews', {}): check(n, 'crew')
 for n, v in D.get('extras', {}).items():
