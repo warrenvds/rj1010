@@ -14,3 +14,4 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,amount,status,note
 13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,100,pending,
 14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,100,pending,
 15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,500,pending,Proof required
+16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,,,,Push-up count to come from Mark
