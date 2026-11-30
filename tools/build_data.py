@@ -11,6 +11,9 @@
                  crews.csv       name,crew               (overrides the surname crews)
                  attendance.csv  day,name                (hosted-run attendance from the hosts)
                  extras.csv      name,kind,owner,day,km  (kids and pets without Strava; kind = kid or pet)
+                 participants.csv name                   (sign people up by hand, e.g. they never rename their runs)
+Sign-up: a club member is in once any activity in the 10 days is named like "RJ 10/10 Challenge - Day n";
+then all their runs and walks in the 10 days count. Others are left out and listed in the report to nudge.
 Prints a report of anything skipped or unmatched so it can be checked before publishing.
 """
 import sys, os, csv, json, re, argparse, datetime as dt
@@ -21,6 +24,7 @@ p = argparse.ArgumentParser()
 p.add_argument('src'); p.add_argument('start'); p.add_argument('out')
 p.add_argument('--through', type=int); p.add_argument('--final', action='store_true'); p.add_argument('--side')
 p.add_argument('--target', type=int, default=100000); p.add_argument('--today')
+p.add_argument('--everyone', action='store_true', help='count every club member, not only those who signed up by naming a run')
 A = p.parse_args()
 start = dt.date.fromisoformat(A.start)
 today = dt.date.fromisoformat(A.today) if A.today else dt.date.today()
@@ -75,6 +79,8 @@ else:
     need = {'athlete_name', 'activity_date', 'activity_type', 'distance_km', 'activity_id'}
     if need - set(h): sys.exit(f'Export is missing columns: {sorted(need - set(h))}')
     seen, raw, skip = set(), [], Counter()
+    SIGNUP = re.compile(r'(\br\s*j|retro\s*joe\w*)\W*10\s*[/\\\-]?\s*10|\b10\s*/\s*10\s*challenge', re.I)
+    signed = set()
     for r in rows[1:]:
         r = dict(zip(h, r))
         aid = str(r.get('activity_id') or '').strip()
@@ -96,6 +102,7 @@ else:
             pace = int(mv) / 60 / km
             idle = ela not in (None, '') and int(ela) > 0 and int(mv) / int(ela) < 0.3
             if pace < 2.5 or pace > 20 or idle: report.append(f"  check: {r['athlete_name']} day {day}, {km} km {typ} at {pace:.1f} min/km ('{r.get('activity_name') or ''}')")
+        if SIGNUP.search(str(r.get('activity_name') or '')): signed.add(str(r.get('athlete_id') or '').strip() or tidy(r['athlete_name']))
         raw.append((str(r.get('athlete_id') or '').strip(), tidy(r['athlete_name']), day, round(km, 2), typ,
                     None if el in (None, '') else float(el), None if mv in (None, '') else int(mv),
                     None if ela in (None, '') else int(ela)))
@@ -113,6 +120,14 @@ else:
             for k, i in enumerate(sorted(ids)[1:], 2): canon[i] = f'{n} ({k})'
             report.append(f"  two Strava accounts share the name {n}: {sorted(ids)}; shown as {n}, {n} (2). Ask them to add an initial on Strava")
     acts = [[canon.get(r[0], r[1]), *r[2:]] for r in raw]
+    if not A.everyone:
+        names_in = {canon.get(k, k) for k in signed} | {tidy(r.get('name')) for r in read('participants.csv') if r.get('name')}
+        out = defaultdict(float)
+        for a in acts:
+            if a[0] not in names_in and a[1] <= max(1, (A.through if A.through is not None else (today - start).days)): out[a[0]] += a[2]
+        acts = [a for a in acts if a[0] in names_in]
+        report.append(f"signed up: {len({a[0] for a in acts})} people (named a run, or in participants.csv)")
+        if out: report.append(f"  not signed up but ran in the challenge days ({len(out)}; nudge them to name a run, or add to participants.csv): " + ', '.join(f'{n} {k:.1f} km' for n, k in sorted(out.items(), key=lambda x: -x[1])))
     export_ids = {n: i for i, n in canon.items() if i.isdigit()}
     if skip: report.append('skipped: ' + ', '.join(f'{v} {k}' for k, v in skip.most_common()))
     D = dict(base, acts=acts, year=year, start=start.isoformat(), parts=[], alltime={},
