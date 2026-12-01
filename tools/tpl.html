@@ -1167,7 +1167,7 @@ function drawMoney() {
       else if (['per_km_over', 'per_day_run', 'if_total'].includes(w.rule)) w.calc = w.note ? START + '. ' + w.note : START;
       else if (w.rule === 'if_100') w.calc = w.note ? START + '. ' + w.note : START;
       else if (['per_new_finisher'].includes(w.rule) || w.state === 'counting' || (w.rule === 'per_km' && w.who.length)) w.calc = w.note ? START + '. ' + w.note : START;
-      w.zar = 0; w.state = 'pending';
+      if (!(w.rule === 'if_yes' && w.state !== 'pending')) { w.zar = 0; w.state = 'pending'; }   // settled yes/no bets show as won or lost straight away
     });
     $('m-next-note').textContent = `${NB.length} wagers in so far. They're worked out from the results each morning once the challenge starts; "open" ones pay out only if they happen.${fxNote(NB)} Got one? Post it in the WhatsApp group.`;
     wagerTable('m-next', book);
