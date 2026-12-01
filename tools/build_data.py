@@ -133,6 +133,7 @@ else:
     acts = [[canon.get(r[0], r[1]), *r[2:]] for r in raw]
     if not A.everyone:
         names_in = {canon.get(k, k) for k in signed} | {tidy(r.get('name')) for r in read('participants.csv') if r.get('name')}
+        names_in |= {tidy(r.get('name')) for r in read('attendance.csv') if r.get('name')}   # turning up at a hosted run counts as signing up
         out = defaultdict(float)
         for a in acts:
             if a[0] not in names_in and a[1] <= max(1, (A.through if A.through is not None else (today - start).days)): out[a[0]] += a[2]

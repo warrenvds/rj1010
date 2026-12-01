@@ -84,7 +84,7 @@ h3 { font-size: 17px; font-weight: 600; margin: 0; }
 .tbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .tbar input { font: inherit; padding: 6px 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); flex: 1 1 12rem; max-width: 22rem; min-width: 0; }
 .cnt { color: var(--muted); font-size: 13px; }
-@media (max-width: 560px) { #m-owe .opt { display: none; } #m-wagers .wopt, #m-next .wopt { display: none; } }
+@media (max-width: 560px) { #m-owe .opt { display: none; } #m-wagers .wopt { display: none; } }
 .wmob { display: none; } @media (max-width: 560px) { .wmob { display: block; } }
 .rn { font: inherit; font-weight: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .rn:hover { text-decoration-color: var(--gold); }
@@ -388,6 +388,13 @@ footer b { color: var(--gold); }
       <h2>Money for the Kids</h2>
       <p class="note">R1 for every km you run, R2 for every km short of 100, plus the wagers. Everything goes to the <a href="#kids">Ruth First Jeppe Memorial Trust and the Theo Jackson Scholarship Fund</a>.</p>
     </div>
+    <div id="m-book">
+      <h2 id="m-book-h">Wager book</h2>
+      <p class="note" id="m-book-note"></p>
+      <div class="stats" id="m-book-stats"></div>
+      <div class="tbar"><input type="search" id="m-wq" placeholder="Find a name or a bet" aria-label="Find a name or a bet"><span class="cnt" id="m-wcnt"></span></div>
+      <div class="scroll"><table id="m-wagers" class="wbook"></table></div>
+    </div>
     <div class="card">
       <h3>Pledged so far</h3>
       <div class="bignum" id="m-pledged"></div>
@@ -404,16 +411,6 @@ footer b { color: var(--gold); }
       <p class="note" id="m-owe-note"></p>
       <div class="tbar"><input type="search" id="m-q" placeholder="Find your name" aria-label="Find your name"><span class="cnt" id="m-cnt"></span></div>
       <div class="scroll"><table id="m-owe"></table></div>
-    </div>
-    <div>
-      <h2 id="m-wagers-h">The wager book</h2>
-      <p class="note" id="m-wagers-note">Every side bet and what it came to.</p>
-      <div class="scroll"><table id="m-wagers"></table></div>
-    </div>
-    <div id="m-next-wrap" hidden>
-      <h2>2026 wager book</h2>
-      <p class="note" id="m-next-note"></p>
-      <div class="scroll"><table id="m-next" class="wbook"></table></div>
     </div>
   </section>
 </div></main>
@@ -1129,6 +1126,8 @@ function openRunner(a) {
   }
   parts.push(el('div', {}, el('h3', {}, 'Awards'), P.aw.length ? el('ul', { class: 'r-aw' }, P.aw.map(w => el('li', {}, el('b', {}, w.t), w.place, ' ', el('span', {}, `${w.y}${w.v ? ', ' + w.v : ''}`)))) : el('p', { class: 'note' }, 'None yet.'),
     el('p', { class: 'note' }, 'Awards started in 2019. This year’s are on the Awards tab.')));
+  { const B = currentBook(), mine = B.filter(w => w.payer === a || (w.who || []).some(x => x[0] === a) || (w.wager || '').includes(a));
+    if (mine.length) parts.push(el('div', {}, el('h3', {}, `${DATA.preview ? DATA.year + 1 : DATA.year} wagers`), el('ul', { class: 'r-aw' }, mine.map(w => el('li', {}, el('b', {}, `#${w.no} `), w.wager, ' ', el('span', {}, w.payer === a ? 'you pay' : 'paid by ' + w.payer, ' · ', w.state === 'won' || w.zar ? fR(w.zar) : w.state === 'lost' ? 'R0' : potOf(w) ? fR(potOf(w)) + '?' : 'open')))))); }
   if (P.live.length) { const out = el('div', { class: 'r-share' }), b = el('button', { type: 'button', class: 'btn' }, 'Make my status picture'); b.onclick = () => shareStatus(a, out); out.append(b);
     parts.splice(1, 0, el('div', {}, el('h3', {}, 'Share your challenge'), out)); }
   $('r-body').replaceChildren(...parts);
@@ -1152,26 +1151,36 @@ function drawMoney() {
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(T.wag)), el('div', { class: 'l' }, 'wagers booked')));
   histChart();
   owesTable();
-  const WB = wagerBook(LATEST), hasRules = WB.some(w => w.rule && w.rule !== 'fixed');
-  $('m-wagers-h').textContent = DATA.preview ? `The ${DATA.year} wager book` : 'The wager book';
-  $('m-wagers-note').textContent = hasRules ? `${WB.length} wagers. Amounts update with each morning's results; "open" ones pay out only if they happen.${fxNote(WB)}` : 'Every side bet and what it came to.';
-  wagerTable('m-wagers', WB, { calc: hasRules });
-  const NB = DATA.book_next || [];
-  $('m-next-wrap').hidden = !(DATA.preview && NB.length);
-  if (DATA.preview && NB.length) {
-    const OFF0 = {}, book = NB.map(w => ({ ...wagerCalc(w, 0, [], OFF0) }));
-    const START = 'Counting starts Tuesday 1 December';
-    book.forEach(w => {
-      if (w.rule === 'if_ahead_alltime') { const [[a], [b]] = w.who, all = n => d3.sum(HIST.runs, r => r[1] === n ? r[3] : 0), ka = all(a), kb = all(b); w.calc = `All time so far: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km, so ${fKm(Math.abs(kb - ka))} km ${ka > kb ? 'ahead' : 'to go'}`; }
-      else if (w.rule === 'per_day_beat') w.calc = `${START}. Each day compared with ${DATA.year}: R100 if club km for the day is higher, R100 if more runners come to the hosted run (up to R200 a day)`;
-      else if (['per_km_over', 'per_day_run', 'if_total'].includes(w.rule)) w.calc = w.note ? START + '. ' + w.note : START;
-      else if (w.rule === 'if_100') w.calc = w.note ? START + '. ' + w.note : START;
-      else if (['per_new_finisher'].includes(w.rule) || w.state === 'counting' || (w.rule === 'per_km' && w.who.length)) w.calc = w.note ? START + '. ' + w.note : START;
-      if (!(w.rule === 'if_yes' && w.state !== 'pending')) { w.zar = 0; w.state = 'pending'; }   // settled yes/no bets show as won or lost straight away
-    });
-    $('m-next-note').textContent = `${NB.length} wagers in so far. They're worked out from the results each morning once the challenge starts; "open" ones pay out only if they happen.${fxNote(NB)} Got one? Post it in the WhatsApp group.`;
-    wagerTable('m-next', book);
-  }
+  drawBook();
+}
+// this year's book: live amounts once the challenge is running; before Day 1 the wagers in so far, unworked
+function currentBook() {
+  if (!DATA.preview) return wagerBook(LATEST);
+  const NB = DATA.book_next || [], OFF0 = {}, START = 'Counting starts Tuesday 1 December';
+  return NB.map(w => {
+    w = { ...wagerCalc(w, 0, [], OFF0) };
+    if (w.rule === 'if_ahead_alltime') { const [[a], [b]] = w.who, all = n => d3.sum(HIST.runs, r => r[1] === n ? r[3] : 0), ka = all(a), kb = all(b); w.calc = `All time so far: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km, so ${fKm(Math.abs(kb - ka))} km ${ka > kb ? 'ahead' : 'to go'}`; }
+    else if (w.rule === 'per_day_beat') w.calc = `${START}. Each day compared with ${DATA.year}: R100 if club km for the day is higher, R100 if more runners come to the hosted run (up to R200 a day)`;
+    else if (['per_km_over', 'per_day_run', 'if_total', 'if_100', 'per_new_finisher'].includes(w.rule) || w.state === 'counting' || (w.rule === 'per_km' && w.who.length)) w.calc = w.note ? START + '. ' + w.note : START;
+    if (!(w.rule === 'if_yes' && w.state !== 'pending')) { w.zar = 0; w.state = 'pending'; delete w.pot; }
+    return w;
+  });
+}
+const potOf = w => w.pot || (w.rule && w.rule.startsWith('if_') && w.state === 'pending' ? (w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1) : 0);
+function drawBook() {
+  const B = currentBook(), yr = DATA.preview ? DATA.year + 1 : DATA.year, q = $('m-wq').value.trim().toLowerCase();
+  $('m-book').hidden = !B.length;
+  if (!B.length) return;
+  $('m-book-h').textContent = `${yr} wager book`;
+  const payers = new Set(B.map(w => w.payer).filter(Boolean)).size, owed = d3.sum(B, w => w.zar || 0), open = d3.sum(B.filter(w => w.state === 'pending'), potOf);
+  $('m-book-note').textContent = (DATA.preview ? 'Worked out from the results each morning once the challenge starts. ' : `Worked out from the results after Day ${LATEST}. `) + '"Open" bets pay only if they happen; "?" is what they would add.' + fxNote(B) + ' Got one? Post it in the WhatsApp group.';
+  $('m-book-stats').replaceChildren(
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(B.length)), el('div', { class: 'l' }, `wagers from ${payers} people`)),
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(owed)), el('div', { class: 'l' }, DATA.preview ? 'settled so far' : 'owed so far')),
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(open)), el('div', { class: 'l' }, 'more if the open bets come off')));
+  const list = q ? B.filter(w => [w.wager, w.payer, w.calc, ...(w.who || []).map(x => x[0])].join(' ').toLowerCase().includes(q)) : B;
+  $('m-wcnt').textContent = `${list.length} of ${B.length} wagers`;
+  wagerTable('m-wagers', list);
 }
 const oweSort = { k: 'due', dir: -1 };
 function owesTable() {
@@ -1187,6 +1196,7 @@ function owesTable() {
     el('td', { class: 'name' }, rn(r.a), paw(r.a), r.fam ? el('div', { class: 'cnt' }, 'includes ' + r.fam.map(([n, k]) => `${n.split(' ')[0]} ${fKm(k)} km`).join(', ')) : null), el('td', {}, r.km ? fKm(r.km) : ''), el('td', { class: 'opt' }, r.r1 ? fR(r.r1) : ''), el('td', { class: 'opt' }, r.r2 ? fR(r.r2) : ''), el('td', { class: 'opt' }, r.wag ? fR(r.wag) : ''),
     el('td', { class: 'tot' }, fR(r.due)), el('td', {}, r.paid ? fR(r.paid) : ''), el('td', { class: 'l', style: st[r.status] }, r.status === 'Paid' ? 'Paid ✓' : r.status)))));
 }
+$('m-wq').addEventListener('input', drawBook);
 $('m-q').addEventListener('input', owesTable);
 
 // ---------- previous challenges ----------
