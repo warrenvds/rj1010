@@ -1173,7 +1173,7 @@ function drawBook() {
   if (!B.length) return;
   $('m-book-h').textContent = `${yr} wager book`;
   const payers = new Set(B.map(w => w.payer).filter(Boolean)).size, owed = d3.sum(B, w => w.zar || 0), open = d3.sum(B.filter(w => w.state === 'pending'), potOf);
-  $('m-book-note').textContent = (DATA.preview ? 'Worked out from the results each morning once the challenge starts. ' : `Worked out from the results after Day ${LATEST}. `) + '"Open" bets pay only if they happen; "?" is what they would add.' + fxNote(B) + ' Got one? Post it in the WhatsApp group.';
+  $('m-book-note').textContent = (DATA.preview ? 'Worked out from the results each morning once the challenge starts. ' : `Worked out from the results after Day ${LATEST}. `) + '"Open" bets pay only if they happen; "?" is what they would add. Got one? Post it in the WhatsApp group.';
   $('m-book-stats').replaceChildren(
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(B.length)), el('div', { class: 'l' }, `wagers from ${payers} people`)),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(owed)), el('div', { class: 'l' }, DATA.preview ? 'settled so far' : 'owed so far')),
