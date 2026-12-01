@@ -20,20 +20,20 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,,500,pending,
 20,R500 if Christine Lew completes 100 km,Nick Matulovich,if_100,Christine Lew,,,,,,,,500,,
 21,"R100 for each day the club beats 2025 on total km for the day, plus R100 if the hosted run has more runners than in 2025 (up to R200 a day)",Nick Matulovich,per_day_beat,,,100,,,,,,,,
-22,R250 if Warren runs 10 km+ without visibly sweating (one attempt across the 10 days),Nick Matulovich,if_yes,,,,,,,,,250,pending,Diego to verify
+22,R250 if Warren runs 10 km+ without visibly sweating (one attempt across the 10 days),Nick Matulovich,if_yes,,,,,,,,,250,yes,"Diego verified, Day 1"
 23,"R250 if Jessica Hamuy Blanco recreates her NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster)",Nick Matulovich,if_yes,,,,,,,,,250,pending,Video required
 24,"R250 if Diego Hamuy Blanco recreates his NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster), and waves to the crowd",Nick Matulovich,if_yes,,,,,,,,,250,pending,Video and wave required
 25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Nikita Ghisleni,if_yes,,,100,,,,,,,pending,Carlos confirms after Day 6 how many ran together
-26,R10 for every km above 10 km a day that Rudi Costa or Sean James runs,Natalia Gomes,per_km_over,Rudi Costa;Sean James,,10,,,,,10,,,
+26,R10 for every km above 10 km a day that Rudi Costa or Sean Jones runs,Natalia Gomes,per_km_over,Rudi Costa;Sean Jones,,10,,,,,10,,,
 27,R200 if Claudia Freeman commits to not making pledges for men running in Speedos,Natalia Gomes,if_yes,,,,,,,,,200,pending,
 28,All profits on Revive orders placed through Natalia for the challenge,Natalia Gomes,fixed,,,,,,,,,,,Profit amount to come. Order through Natalia in advance; Carlos delivers
 29,"R500 if Vince Dalais posts a video of himself running on the beach saying ""it's for the kids""",Carlos Morais,if_yes,,,,,,,,,500,pending,Video required
-30,R200 for every hosted run Natalia Gomes joins,Tana,per_hosted,Natalia Gomes,,200,,,,,,,,
-31,R500 if Christine Lew completes 100 km,Tana,if_100,Christine Lew,,,,,,,,500,,
-32,R100 because Tana made these wagers,Kent Raines,fixed,,,,,,,,,100,,
-33,R100 for every 10/10 day Natalia Gomes runs,Sean James,per_day_run,Natalia Gomes,,100,,,,,,,,
+30,R200 for every hosted run Natalia Gomes joins,Tana Viviers,per_hosted,Natalia Gomes,,200,,,,,,,,
+31,R500 if Christine Lew completes 100 km,Tana Viviers,if_100,Christine Lew,,,,,,,,500,,
+32,R100 because Tana Viviers made these wagers,Kent Raines,fixed,,,,,,,,,100,,
+33,R100 for every 10/10 day Natalia Gomes runs,Sean Jones,per_day_run,Natalia Gomes,,100,,,,,,,,
 34,"R1,500 if Reece Jacobsen and Lyndon Le Roux run 150 km between them",Tristan Eley,if_total,Reece Jacobsen;Lyndon Le Roux,,,,,,,150,1500,,
-35,R20 for every km Tana runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana:5-5,,20,,,,,,,pending,Crown photo required
-36,"R10 for every km Tana runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana:5-5,,10,,,,,,,pending,Photo of the full outfit required
-37,R20 for every km Tana runs on Sun 6 Dec in the same outfit,Natalia Gomes,per_km,Tana:6-6,,20,,,,,,,pending,Photo of the full outfit required
-38,R500 for every weekday hosted run Daniela attends,Natalia Gomes,per_hosted,Daniela Scarcella Nizetich:1-4;Daniela Scarcella Nizetich:7-10,,500,,,,,,,,
+35,R20 for every km Tana Viviers runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana Viviers:5-5,,20,,,,,,,pending,Crown photo required
+36,"R10 for every km Tana Viviers runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana Viviers:5-5,,10,,,,,,,pending,Photo of the full outfit required
+37,R20 for every km Tana Viviers runs on Sun 6 Dec in the same outfit,Natalia Gomes,per_km,Tana Viviers:6-6,,20,,,,,,,pending,Photo of the full outfit required
+38,R500 for every weekday hosted run Daniela Gomes Brazao attends,Natalia Gomes,per_hosted,Daniela Gomes Brazao:1-4;Daniela Gomes Brazao:7-10,,500,,,,,,,,
