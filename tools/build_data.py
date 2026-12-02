@@ -196,6 +196,15 @@ if A.src != '2025' or os.path.isdir(side):
         if not n or kind not in ('kid', 'pet') or not day.isdigit() or not km: report.append(f"  extras: skipped row {r}"); continue
         D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner'))}
         D['acts'].append([n, int(day), round(km, 2), 'Run', None, None, None])
+    # kids or pets who join every activity of an adult (links.csv: name,kind,owner): their km mirror the adult's, day by day
+    linked = {}
+    for r in read('links.csv'):
+        n, kind, o = tidy(r.get('name')), (r.get('kind') or 'kid').lower(), tidy(r.get('owner'))
+        if n and o: linked[n] = o; D['extras'][n] = {'kind': 'pet' if 'pet' in kind or 'dog' in kind else 'kid', 'owner': o}
+    for n, o in linked.items():
+        mine = [a for a in D['acts'] if a[0] == o]
+        if not mine: report.append(f"  link: {n} -> {o}, but {o} has no activities yet")
+        D['acts'] += [[n, *a[1:4], None, None, None] for a in mine]
     # Kobus's Retro_Joes_Manual_Run_Entries.csv (copied in as manual_entries.csv): kids and pets linked to an adult, and runners without Strava
     last = A.through if A.through is not None else (today - start).days
     for r in read('manual_entries.csv'):
@@ -204,6 +213,7 @@ if A.src != '2025' or os.path.isdir(side):
         except ValueError: day = 0
         if not n or not km or not 1 <= day <= min(10, last): report.append(f"  manual entry skipped: {r.get('entry_id') or n} (day {day})"); continue
         kind = 'kid' if 'kid' in cat else 'pet' if 'pet' in cat or 'dog' in cat else None
+        if n in linked: continue   # already mirrored from the adult's activities
         if not kind and (r.get('source_activity_id') or '').strip() in SCRAPED and tidy(r.get('source_athlete_name') or n) == n:
             report.append(f"  manual entry dropped: {n} day {day}, the scraper now has that activity"); continue
         if kind: D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner') or r.get('source_athlete_name'))}

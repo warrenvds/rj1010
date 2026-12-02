@@ -222,6 +222,7 @@ footer b { color: var(--gold); }
 </header>
 <div class="bar"><div class="wrap"><span id="window">Tuesday 1 to Thursday 10 December</span><span>#ForTheKids</span></div></div>
 
+<div id="jsfail" hidden style="background:#fbebeb;padding:12px 16px;font-size:15px">Something on this page didn't load in your browser. Try opening <a href="https://warrenvds.github.io/rj1010/" target="_blank" rel="noopener">warrenvds.github.io/rj1010</a> in Chrome, or update your browser app.</div>
 <nav class="tabs" aria-label="Sections"><div class="wrap">
   <a href="#current" data-tab="current">Current</a>
   <a href="#days" data-tab="days">Day by day</a>
@@ -451,6 +452,10 @@ footer b { color: var(--gold); }
 </div></footer>
 
 <script>
+// storage can be blocked (some Android in-app browsers, private tabs): never let that stop the page
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+window.addEventListener('error', e => { const m = document.getElementById('jsfail'); if (m) m.hidden = false; });
+
 const DATA = __DATA__;
 const TARGET = DATA.target || 100000;
 const START = new Date((DATA.start || '2026-12-01') + 'T00:00:00');
@@ -463,7 +468,7 @@ const HIST = __HIST__;
 const PRIOR = HIST.runs.filter(r => r[0] < DATA.year);
 const info = (() => {
   const m = {};
-  for (const [y, a, d, k] of PRIOR) { const r = m[a] ||= { k24: 0, ys: new Set() }; if (y === DATA.year - 1) r.k24 += k; r.ys.add(y); }
+  for (const [y, a, d, k] of PRIOR) { const r = m[a] = m[a] || { k24: 0, ys: new Set() }; if (y === DATA.year - 1) r.k24 += k; r.ys.add(y); }
   for (const r of Object.values(m)) { r.new = false; if (!r.k24) r.k24 = null; }
   return new Proxy(m, { get: (o, a) => o[a] || { k24: null, new: true } });
 })();
@@ -471,9 +476,9 @@ const PREVYEAR = DATA.year - 1;
 // DATA.acts: [athlete, day, km, type, elevation_m|null, moving_s|null, elapsed_s|null]
 const isWalk = t => /walk|hike/i.test(t || '');
 let walksOn = true;
-try { walksOn = localStorage.getItem('rj1010-walks') !== 'off'; } catch (e) {}
+try { walksOn = store.get('rj1010-walks') !== 'off'; } catch (e) {}
 let ACTS = [], byRunner = {};
-const THROUGH = Math.max(1, Math.min(10, DATA.through ?? (d3.max(DATA.acts, r => r[1]) || 1)));
+const THROUGH = Math.max(1, Math.min(10, (DATA.through != null ? DATA.through : (d3.max(DATA.acts, r => r[1]) || 1))));
 const ALL = DATA.acts.filter(x => x[2] > 0 && x[1] >= 1 && x[1] <= THROUGH);
 function rebuild() {
   ACTS = ALL.filter(x => walksOn || !isWalk(x[3]));
@@ -485,7 +490,7 @@ rebuild();
 const LATEST = THROUGH;
 const HAS_WALKS = DATA.acts.some(x => isWalk(x[3]));
 const fam = {};
-for (const n of Object.keys(byRunner)) (fam[surname(n).toLowerCase()] ||= []).push(n);
+for (const n of Object.keys(byRunner)) { const k = surname(n).toLowerCase(); (fam[k] = fam[k] || []).push(n); }
 const CREWS = DATA.crews || {};
 const crewOf = n => { if (CREWS[n]) return CREWS[n]; const f = fam[surname(n).toLowerCase()]; return f && f.length > 1 ? 'Team ' + surname(f[0]) : ''; };
 
@@ -530,7 +535,7 @@ function ledger(N) {
   const get = a => rows.get(a) || (rows.set(a, { a, km: 0, r1: 0, r2: 0, wag: 0, due: 0, paid: 0 }), rows.get(a));
   for (const [a, k] of Object.entries(OFF)) {
     const o = ownerOf(a);
-    if (o) { const r = get(o); r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0; (r.fam ||= []).push([a, k]); continue; }   // kids and pets: their R1/km and R2 shortfall go on the parent's or owner's bill
+    if (o) { const r = get(o); r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0; (r.fam = r.fam || []).push([a, k]); continue; }   // kids and pets: their R1/km and R2 shortfall go on the parent's or owner's bill
     const r = get(a); r.km = k; r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0;
   }
   for (const w of wagerBook(N)) if (w.payer && w.zar) get(w.payer).wag += w.zar;
@@ -542,7 +547,7 @@ function ledger(N) {
 // ---------- wagers: each row carries a rule, worked out live (data/<year>/wagers.csv) ----------
 const CUR = { ZAR: 'R', EUR: '€', GBP: '£', USD: '$', CNY: '¥' };
 const fM = (v, c) => (CUR[c] || c + ' ') + d3.format(v % 1 ? ',.2f' : ',.0f')(v);
-const listAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a.join('');
+const listAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.slice(-1)[0] : a.join('');
 const fname = n => n.split(' ')[0];
 function wagerCalc(w, N, S, OFF) {
   const rule = w.rule || 'fixed', who = w.who || [], c = w.cur || 'ZAR', fx = w.fx || 1, rate = w.rate || 0;
@@ -653,7 +658,7 @@ function statStrip(box, t) {
 const sorts = {};
 function leaderboard(id, S, N) {
   const tbl = $(id + '-table'), q = $(id + '-q').value.trim().toLowerCase();
-  const s = sorts[id] ||= { k: 'rank', dir: 1 };
+  const s = sorts[id] = sorts[id] || { k: 'rank', dir: 1 };
   const maxDay = d3.max(S, r => d3.max(r.d)) || 1;
   const cols = [['rank', '#'], ['a', 'Runner', 'l'], ['crew', 'Crew', 'l']].concat(d3.range(1, 11).map(i => ['d' + i, 'D' + i])).concat([['total', 'Total km'], ['badges', 'Badges', 'l']]);
   const sortable = ['rank', 'a', 'crew', 'total'];
@@ -1020,7 +1025,7 @@ function partnerBox(day) {
 function drawHosts() {
   const own = PARTNERS.filter(p => !p.joins_rj).length, joins = PARTNERS.filter(p => p.joins_rj).map(p => p.day);
   if (PARTNERS.length) { const hp = $('h-partner'); hp.hidden = false; hp.replaceChildren(el('b', {}, 'Running with our sister club. '),
-    `${PNAME} is doing the 10/10 with us. They join our hosted runs on Day${joins.length === 1 ? '' : 's'} ${joins.length > 1 ? joins.slice(0, -1).join(', ') + ' and ' + joins.at(-1) : joins.join('')}, and host their own 10 km run on the other ${own} days. Every one of their runs is open to RJ runners too: pick whichever start is closest. BCC runners are part of the 10/10 like everyone else: join the RJAC Strava club, name your run “RJ 10/10 Challenge - Day n”, and you’re on the leaderboard, with the same R1 per km and R2 per km short of 100 for the kids.`); }
+    `${PNAME} is doing the 10/10 with us. They join our hosted runs on Day${joins.length === 1 ? '' : 's'} ${joins.length > 1 ? joins.slice(0, -1).join(', ') + ' and ' + joins.slice(-1)[0] : joins.join('')}, and host their own 10 km run on the other ${own} days. Every one of their runs is open to RJ runners too: pick whichever start is closest. BCC runners are part of the 10/10 like everyone else: join the RJAC Strava club, name your run “RJ 10/10 Challenge - Day n”, and you’re on the leaderboard, with the same R1 per km and R2 per km short of 100 for the kids.`); }
   $('h-list').replaceChildren(...DATA.hosts.map(h => el('div', { class: 'host' + (h.weekday === 'Sat' || h.weekday === 'Sun' ? ' weekend' : '') },
     el('div', { class: 'hd' }, el('span', {}, 'Day ' + h.day), el('span', {}, DATES[h.day - 1])),
     el('div', { class: 'bd' }, el('div', { class: 'who' }, h.host),
@@ -1335,7 +1340,7 @@ const pages = { current: drawCurrent, days: drawDays, awards: () => { const S = 
 const STAT_URL = 'https://esnxmutvxoarefqkhbgt.supabase.co/rest/v1/rj1010_hits', STAT_KEY = 'sb_publishable_vpidx_br6dHkX_dKo1BjDw_f0z6gbBp';
 const statOn = (() => {
   if (!/\.github\.io$/.test(location.hostname) || navigator.webdriver) return false;
-  try { if (/[?&]nostat\b/.test(location.search)) localStorage.setItem('rj-nostat', '1'); return localStorage.getItem('rj-nostat') !== '1'; } catch (e) { return true; }
+  try { if (/[?&]nostat\b/.test(location.search)) store.set('rj-nostat', '1'); return store.get('rj-nostat') !== '1'; } catch (e) { return true; }
 })();
 const statSource = /whatsapp/i.test(document.referrer) ? 'whatsapp' : document.referrer && !document.referrer.includes(location.hostname) ? 'other' : 'direct';
 const statDevice = matchMedia('(max-width: 760px)').matches || /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : 'desktop';
@@ -1343,7 +1348,7 @@ let statFirst = true, statLast = '';
 function hit(tab) {
   if (!statOn) return;
   let first_today = false;
-  if (statFirst) { statFirst = false; try { const d = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); first_today = localStorage.getItem('rj-day') !== d; localStorage.setItem('rj-day', d); } catch (e) {} }
+  if (statFirst) { statFirst = false; try { const d = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); first_today = store.get('rj-day') !== d; store.set('rj-day', d); } catch (e) {} }
   try { fetch(STAT_URL, { method: 'POST', keepalive: true, headers: { apikey: STAT_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ tab, device: statDevice, source: statSource, first_today }) }).catch(() => {}); } catch (e) {}
 }
 
@@ -1373,7 +1378,7 @@ if (DATA.preview) {
 $('window').textContent = DATA.window || 'Tuesday 1 to Thursday 10 December';
 function setWalks(on) {
   walksOn = on;
-  try { localStorage.setItem('rj1010-walks', on ? 'on' : 'off'); } catch (e) {}
+  try { store.set('rj1010-walks', on ? 'on' : 'off'); } catch (e) {}
   const b = $('walks'); b.setAttribute('aria-checked', String(on));
   $('walks-lbl').textContent = on ? 'Walks counted' : 'Walks left out';
   const nw = DATA.acts.filter(x => isWalk(x[3]) && x[2] > 0);
