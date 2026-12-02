@@ -74,7 +74,7 @@ strava_name,name. Maps a Strava display name to the name used in past years so h
 
 ## Which Kobus files to use (every refresh)
 
-Always take the newest file of each kind in Kobus's Drive folder (1_Y_efDQC2gQAWIU01Y-GNsjxjk9xtB9G), searched by name and sorted by modified time, never a remembered file id: names and formats change (versions _v2, _v3; CSV vs Google Sheet).
+From 2 Dec evening, Kobus keeps the two inputs in the **Production** subfolder (12rogqcKfK39popkNsA2XRQCMmgBfbhQ7): strava_profiles_test.xlsx (scraped activities) and Retro_Joes_Manual_Run_Entries.csv (a native Google Sheet despite the name: export it as CSV). Read both from there. If either can't be read, keep the last good copy (data/2026/manual_entries.csv stays as it was) and say which failed. Otherwise, take the newest file of each kind in Kobus's Drive folder (1_Y_efDQC2gQAWIU01Y-GNsjxjk9xtB9G), searched by name and sorted by modified time, never a remembered file id: names and formats change (versions _v2, _v3; CSV vs Google Sheet).
 
 | kind | title contains | use |
 |---|---|---|

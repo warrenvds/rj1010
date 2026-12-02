@@ -208,7 +208,11 @@ if A.src != '2025' or os.path.isdir(side):
         D['acts'] += [[n, *a[1:4], None, None, None] for a in mine]
     # Kobus's Retro_Joes_Manual_Run_Entries.csv (copied in as manual_entries.csv): kids and pets linked to an adult, and runners without Strava
     last = A.through if A.through is not None else (today - start).days
+    seen_manual = set()
     for r in read('manual_entries.csv'):
+        key = (r.get('entry_id') or '').strip() or (tidy(r.get('athlete_name')), (r.get('activity_date') or '')[:10], (r.get('source_activity_id') or '').strip(), r.get('distance_km'))
+        if key in seen_manual: report.append(f"  manual entry duplicate ignored: {key}"); continue
+        seen_manual.add(key)
         n, cat, km = tidy(r.get('athlete_name')), (r.get('participant_category') or '').lower(), num(r.get('distance_km'))
         try: day = (dt.date.fromisoformat((r.get('activity_date') or '')[:10]) - start).days + 1
         except ValueError: day = 0
