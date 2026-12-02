@@ -136,6 +136,12 @@ td.day { min-width: 2.3rem; font-size: 13px; }
 td.tot { font-weight: 700; }
 td.fin { color: var(--ok); }
 .crew { color: var(--muted); }
+.faq { border-bottom: 1px solid var(--line, #ddd); padding: 12px 0; }
+.faq summary { cursor: pointer; font-weight: 600; list-style: none; position: relative; padding-right: 28px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; position: absolute; right: 4px; top: 0; font-size: 20px; line-height: 1; color: var(--gold-text, #a07a00); }
+.faq[open] summary::after { content: '\2212'; }
+.faq p { margin: 8px 0 0; }
 .calc { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .pill.wst-won { color: var(--good, #2e7d32); } .pill.wst-lost { color: var(--muted); } .pill.wst-pending { color: var(--gold-text); }
 .pill { display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid currentColor; padding: 0 5px; margin-left: 5px; vertical-align: 1px; color: var(--gold-text); }
@@ -224,6 +230,7 @@ footer b { color: var(--gold); }
   <a href="#money" data-tab="money">Money for the Kids</a>
   <a href="#kids" data-tab="kids">Charities</a>
   <a href="#past" data-tab="past">Past years</a>
+  <a href="#faq" data-tab="faq">FAQ</a>
 </div></nav>
 
 <main><div class="wrap">
@@ -324,6 +331,28 @@ footer b { color: var(--gold); }
   </section>
 
   <!-- PREVIOUS CHALLENGES -->
+  <section class="page" id="p-faq" hidden>
+    <div>
+      <h2>Frequently asked questions</h2>
+      <p class="lead">Everything you need to know about the 10/10. Can't find your answer? Ask in the <a href="https://chat.whatsapp.com/EwUp9BEAujP1yyVvvd1qq5" target="_blank" rel="noopener">WhatsApp group</a>.</p>
+      <details class="faq"><summary>What is the challenge? 10 km every day, or 100 km over 10 days?</summary><p>100 km over the 10 days, 1 to 10 December. 10 km a day is the classic way to do it, but how you spread the distance is up to you.</p></details>
+      <details class="faq"><summary>Do I have to run every day? Can I take rest days and make up the distance?</summary><p>No, and yes. Rest when you need to and catch up on other days. The ★ on the leaderboard is just for bragging rights if you get out every day.</p></details>
+      <details class="faq"><summary>What if I can&#x27;t do 100 km? Can I still take part?</summary><p>Absolutely. Do what you can: every km counts, and whatever you do raises money for the kids.</p></details>
+      <details class="faq"><summary>Can I walk instead of run?</summary><p>Yes. Walks and hikes count in full, and so do treadmill and virtual runs. Cycling, swimming and other sports don&#x27;t count. The leaderboard has a switch to show running only, just for interest.</p></details>
+      <details class="faq"><summary>Do several activities on one day add up?</summary><p>Yes. A morning run and an evening walk on the same day all count towards that day.</p></details>
+      <details class="faq"><summary>How much will it cost me?</summary><p>R1 for every km you do, plus R2 for every km you fall short of 100. So 100 km is R100, 70 km is R130 and 40 km is R160. There&#x27;s no minimum or maximum, and extra donations are always welcome.</p></details>
+      <details class="faq"><summary>What if I go past 100 km?</summary><p>You keep paying R1 for every km, with no cap. 150 km is R150, and every extra km helps the kids.</p></details>
+      <details class="faq"><summary>What are the wagers? Do I have to take part?</summary><p>Side bets people make on each other for fun, all for the kids. They&#x27;re completely optional. Post yours in the WhatsApp group and it goes into the wager book on the Money for the Kids tab, which works each one out from the results.</p></details>
+      <details class="faq"><summary>How do I enter?</summary><p>Three steps: join the RJAC Strava club, put “RJ” in the name of a run or walk at least once during the 10 days (for example “RJ 10/10 Challenge - Day 2”), and make sure your activities are visible to Everyone on Strava. Once you&#x27;ve done that, all your km count, including runs with other names. Joining the WhatsApp group on its own doesn&#x27;t enter you, but it&#x27;s where all the news is.</p></details>
+      <details class="faq"><summary>Do I need Strava?</summary><p>Strava is the easiest way, and Garmin, Apple, Coros, Suunto and most watches sync to it for free. If you really can&#x27;t use Strava, send your km to Warren or Kobus and they&#x27;ll be added by hand.</p></details>
+      <details class="faq"><summary>My name isn&#x27;t on the leaderboard. Why?</summary><p>Usually one of three things: you&#x27;re not in the RJAC Strava club yet, none of your activities has “RJ” in the name, or your profile or activities are set to private. Fix whichever applies and you&#x27;ll appear in the next morning&#x27;s update, with all your km so far.</p></details>
+      <details class="faq"><summary>When does the leaderboard update?</summary><p>Every morning, with the previous day&#x27;s activities. The last two days are re-checked each time, so a late upload or a renamed run still gets picked up.</p></details>
+      <details class="faq"><summary>Do I have to come to the hosted runs?</summary><p>No, but they&#x27;re the best part. There&#x27;s one every day: weekdays at 05:00, weekends at 06:30. Hosts, routes, meeting points and treats are on the Hosted runs tab. Bedfordview Athletics (BCC) runners are welcome too, and their alternative runs are listed there.</p></details>
+      <details class="faq"><summary>Can my kids or my dog take part?</summary><p>Yes. Kids and dogs don&#x27;t need Strava: tell Warren their km and they&#x27;ll appear on the RJ Kids or RJ Pets board, with their R1 and R2 added to a parent&#x27;s bill.</p></details>
+      <details class="faq"><summary>When and how do I pay?</summary><p>Once the final results are published on Saturday 12 December. FNB, Retro Joes Athletics Club, account 63080189848, branch code 250655, reference your name and surname. The Money for the Kids tab shows what you owe, wagers included.</p></details>
+      <details class="faq"><summary>I spotted a mistake or something is missing. What do I do?</summary><p>Let Warren van der Struys or Kobus Engelbrecht know on the WhatsApp group. Corrections close when the results are locked on Saturday 12 December at 07:00.</p></details>
+    </div>
+  </section>
   <section class="page" id="p-past" hidden>
     <div>
       <h2>Previous challenges</h2>
@@ -1298,7 +1327,7 @@ function drawPast() {
 for (const y of HYEARS) { const b = el('button', { type: 'button', 'data-year': y }, String(y)); b.onclick = () => { pastYear = y; $('y-q').value = ''; history.replaceState(null, '', '#past-' + y); drawPast(); }; $('yearpick').append(b); }
 $('y-q').addEventListener('input', () => pastTable(yearStandings(pastYear), pastYear !== 2018));
 
-const pages = { current: drawCurrent, days: drawDays, awards: () => { const S = standings(LATEST); drawAwards(LATEST, S, totals(LATEST, S)); }, hosts: drawHosts, money: drawMoney, kids: drawKids, past: drawPast };
+const pages = { current: drawCurrent, days: drawDays, awards: () => { const S = standings(LATEST); drawAwards(LATEST, S, totals(LATEST, S)); }, hosts: drawHosts, money: drawMoney, kids: drawKids, past: drawPast, faq: () => {} };
 // ---------- anonymous visit counter (GitHub site only) ----------
 // One small background request per tab view: tab, phone or desktop, and whether the link came from WhatsApp.
 // No names, IP addresses, cookies or IDs. Never blocks or changes the page; failures are ignored.
@@ -1324,7 +1353,7 @@ function show() {
   const name = pages[hn] ? hn : 'current';
   document.querySelectorAll('section.page').forEach(s => s.hidden = s.id !== 'p-' + name);
   document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === name) { a.setAttribute('aria-current', 'page'); const w = a.parentElement; if (a.offsetLeft + a.offsetWidth > w.scrollLeft + w.clientWidth || a.offsetLeft < w.scrollLeft) w.scrollLeft = a.offsetLeft - 16; } else a.removeAttribute('aria-current'); });
-  document.querySelector('.filterbar').hidden = name === 'past' || name === 'money' || name === 'kids';
+  document.querySelector('.filterbar').hidden = name === 'past' || name === 'money' || name === 'kids' || name === 'faq';
   pages[name]();
   if (name !== statLast) { statLast = name; hit(name); }
 }
