@@ -90,7 +90,7 @@ else:
     need = {'athlete_name', 'activity_date', 'activity_type', 'distance_km', 'activity_id'}
     if need - set(h): sys.exit(f'Export is missing columns: {sorted(need - set(h))}')
     seen, raw, skip = set(), [], Counter()
-    SIGNUP = re.compile(r'(\br\s*j|retro\s*joe\w*)\W*10\s*[/\\\-]?\s*10|\b10\s*/\s*10\s*challenge', re.I)
+    SIGNUP = re.compile(r'\brj|retro', re.I)   # "RJ" (RJ, RJAC, RJ10/10) or "Retro" anywhere in the name or description, once, opts you in
     signed = set()
     for r in rows[1:]:
         r = dict(zip(h, r))
@@ -113,7 +113,7 @@ else:
             pace = int(mv) / 60 / km
             idle = ela not in (None, '') and int(ela) > 0 and int(mv) / int(ela) < 0.3
             if pace < 2.5 or pace > 20 or idle: report.append(f"  check: {r['athlete_name']} day {day}, {km} km {typ} at {pace:.1f} min/km ('{r.get('activity_name') or ''}')")
-        if SIGNUP.search(str(r.get('activity_name') or '')): signed.add(str(r.get('athlete_id') or '').strip() or tidy(r['athlete_name']))
+        if SIGNUP.search(' '.join(str(r.get(k) or '') for k in ('activity_name', 'activity_description', 'description'))): signed.add(str(r.get('athlete_id') or '').strip() or tidy(r['athlete_name']))
         raw.append((str(r.get('athlete_id') or '').strip(), tidy(r['athlete_name']), day, round(km, 2), typ,
                     None if el in (None, '') else float(el), None if mv in (None, '') else int(mv),
                     None if ela in (None, '') else int(ela)))
