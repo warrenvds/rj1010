@@ -69,3 +69,14 @@ Non-rand pledges: set `currency` (EUR) and `fx` (rand per unit). A counting wage
 ## Name aliases (data/2026/aliases.csv)
 
 strava_name,name. Maps a Strava display name to the name used in past years so history, profiles and the first-timer tag line up (e.g. Diego Raul Hamuy Blanco -> Diego Hamuy Blanco).
+
+
+## Which Kobus files to use (every refresh)
+
+Always take the newest file of each kind in Kobus's Drive folder (1_Y_efDQC2gQAWIU01Y-GNsjxjk9xtB9G), searched by name and sorted by modified time, never a remembered file id: names and formats change (versions _v2, _v3; CSV vs Google Sheet).
+
+| kind | title contains | use |
+|---|---|---|
+| activities | strava_profiles | the export (Activities sheet) |
+| manual entries | Manual_Run_Entries | copy to data/2026/manual_entries.csv (export a Sheet as CSV) |
+| roster | Approved_Candidates | only to report club members not being scraped |
