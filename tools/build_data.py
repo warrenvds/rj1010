@@ -194,6 +194,18 @@ if A.src != '2025' or os.path.isdir(side):
         if not n or kind not in ('kid', 'pet') or not day.isdigit() or not km: report.append(f"  extras: skipped row {r}"); continue
         D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner'))}
         D['acts'].append([n, int(day), round(km, 2), 'Run', None, None, None])
+    # Kobus's Retro_Joes_Manual_Run_Entries.csv (copied in as manual_entries.csv): kids and pets linked to an adult, and runners without Strava
+    last = A.through if A.through is not None else (today - start).days
+    for r in read('manual_entries.csv'):
+        n, cat, km = tidy(r.get('athlete_name')), (r.get('participant_category') or '').lower(), num(r.get('distance_km'))
+        try: day = (dt.date.fromisoformat((r.get('activity_date') or '')[:10]) - start).days + 1
+        except ValueError: day = 0
+        if not n or not km or not 1 <= day <= min(10, last): report.append(f"  manual entry skipped: {r.get('entry_id') or n} (day {day})"); continue
+        kind = 'kid' if 'kid' in cat else 'pet' if 'pet' in cat or 'dog' in cat else None
+        if kind: D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner') or r.get('source_athlete_name'))}
+        typ = TYPES.get((r.get('activity_type') or 'run').strip().lower(), 'Run')
+        D['acts'].append([n, day, round(km, 2), typ, None, None, None])
+        report.append(f"  manual entry: {n} day {day} {km:.2f} km" + (f" ({kind} of {D['extras'][n]['owner']})" if kind else ''))
     D['crews'] = {tidy(r['name']): r['crew'] for r in read('crews.csv') if r.get('name') and r.get('crew')}
     att = defaultdict(list)
     for r in read('attendance.csv'):
