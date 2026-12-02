@@ -36,7 +36,8 @@ SCRAPED = set()   # activity ids in the export, so a manual stand-in is dropped 
 
 def tidy(name):
     """Collapse spaces; fix words typed in ALL CAPS or all lower case (keeps 'van der', 'de')."""
-    words = re.sub(r'\s+', ' ', str(name or '')).strip().split(' ')
+    name = re.sub('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]', '', str(name or ''))   # flags and emoji in Strava names
+    words = re.sub(r'\s+', ' ', name).strip().split(' ')
     keep = {'van', 'der', 'de', 'du', 'le', 'la', 'von', 'da', 'dos'}
     out = []
     for i, w in enumerate(words):
