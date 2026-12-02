@@ -80,3 +80,11 @@ Always take the newest file of each kind in Kobus's Drive folder (1_Y_efDQC2gQAW
 | activities | strava_profiles | the export (Activities sheet) |
 | manual entries | Manual_Run_Entries | copy to data/2026/manual_entries.csv (export a Sheet as CSV) |
 | roster | Approved_Candidates | only to report club members not being scraped |
+
+
+## Daily routine (agreed 2 Dec)
+
+1. **Morning refresh, about 07:15** (or when Warren says "refresh"): Kobus's scrape runs at 03:00 with an agent watching it, and his roster is rebuilt each evening. Find the newest files of each kind in his folder **and its Daily Archive subfolder** (backfills land there), then `tools/refresh.sh <export.xlsx>`. It builds, runs the page check, pushes to GitHub, and prints the morning pack.
+2. **One morning pack to Warren:** the recap to post, the not-opted-in list for him to approve (he replies with names, they go into participants.csv), club members not scraped, wagers settled overnight, anything odd.
+3. **One batch of changes a day**, around 13:00 or when Warren says "batch": attendance, push-ups, wager updates, and queued wagers (only once there are 5 or more; the queue lives in the go-live plan doc).
+4. **GitHub only.** The claude.ai copy is frozen as a backup and no longer republished.
