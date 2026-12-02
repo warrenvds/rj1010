@@ -518,7 +518,7 @@ function totals(N, S) {
   const r2 = N === 10 ? d3.sum(OFF, k => 2 * Math.max(0, 100 - k)) : 0;
   const prevKm = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] >= 1 && r[2] <= N ? r[3] : 0);
   return { N, km, runners: S.length, onPace: S.filter(r => r.off >= 10 * N).length, every: S.filter(r => r.run === N).length,
-    fin: OFF.filter(k => k >= 100).length, r1: offKm, r2, wag, pledged: d3.sum(ledger(N), r => r.due), chg: prevKm ? (km - prevKm) / prevKm : null };
+    fin: OFF.filter(k => k >= 100).length, r1: offKm, r2, wag, pledged: d3.sum(ledger(N), r => r.due), chg: prevKm && (N >= 3 || DATA.final || DATA.preview) ? (km - prevKm) / prevKm : null };   // early days read badly while data is still filling in
 }
 function crews(S) {
   return [...d3.group(S.filter(r => r.crew), r => r.crew)].map(([c, m]) => ({ c, n: m.length, total: d3.sum(m, r => r.total), avg: d3.sum(m, r => r.total) / m.length, top: m[0].a }))
@@ -863,7 +863,7 @@ function recap(N, S, T, C) {
   if (N <= 8) L.push(`*Tomorrow:* Day ${N + 2} with ${next ? next.host : 'our host'}, ${next ? next.time : ''} start. Details on the Hosted runs tab.`);
   else if (N === 9) L.push('*Last day today!* Get your final km in.');
   else L.push(DATA.final ? '*Final results are in.* See what you owe on the Money for the Kids tab: https://warrenvds.github.io/rj1010/#money' : '*That’s a wrap!* Late uploads count until 07:00 on Saturday 12 December. Then the results are final and payment details go out.');
-  if (N < 10) L.push('Name your run "RJ 10/10 Challenge - Day n".');
+  if (N < 10) L.push('Not on the board? Join the RJAC Strava club, put "RJ" in the name of a run, and keep your activities visible to Everyone.');
   L.push('', `Full leaderboard: https://${SITE}/`);
   return L.join('\n');
 }
