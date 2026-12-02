@@ -32,6 +32,7 @@ base = json.load(open(os.path.join(HERE, 'data2025.json')))
 TYPES = {'run': 'Run', 'trail run': 'Trail Run', 'treadmill': 'Treadmill', 'treadmill workout': 'Treadmill',
          'virtual run': 'Treadmill', 'walk': 'Walk', 'hike': 'Walk'}
 report = []
+SCRAPED = set()   # activity ids in the export, so a manual stand-in is dropped once the scraper catches up
 
 def tidy(name):
     """Collapse spaces; fix words typed in ALL CAPS or all lower case (keeps 'van der', 'de')."""
@@ -95,6 +96,7 @@ else:
     for r in rows[1:]:
         r = dict(zip(h, r))
         aid = str(r.get('activity_id') or '').strip()
+        SCRAPED.add(aid)
         if not aid: skip['no activity id'] += 1; continue
         if aid in seen: skip['duplicate activity'] += 1; continue
         seen.add(aid)
@@ -202,6 +204,8 @@ if A.src != '2025' or os.path.isdir(side):
         except ValueError: day = 0
         if not n or not km or not 1 <= day <= min(10, last): report.append(f"  manual entry skipped: {r.get('entry_id') or n} (day {day})"); continue
         kind = 'kid' if 'kid' in cat else 'pet' if 'pet' in cat or 'dog' in cat else None
+        if not kind and (r.get('source_activity_id') or '').strip() in SCRAPED and tidy(r.get('source_athlete_name') or n) == n:
+            report.append(f"  manual entry dropped: {n} day {day}, the scraper now has that activity"); continue
         if kind: D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner') or r.get('source_athlete_name'))}
         typ = TYPES.get((r.get('activity_type') or 'run').strip().lower(), 'Run')
         D['acts'].append([n, day, round(km, 2), typ, None, None, None])
