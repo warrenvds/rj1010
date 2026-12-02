@@ -149,7 +149,7 @@ else:
              window=f"{start:%A %-d} to {start + dt.timedelta(days=9):%A %-d %B}", note='')
 
 # hand-kept side files
-RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_day_run', 'per_hosted', 'if_total'}
+RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_km_over_total', 'per_day_run', 'per_hosted', 'if_total'}
 def wager_row(r, i):
     """One wager. rule says how the page works it out (see README); who = names split by ';' (Name:1-3 limits to days 1 to 3)."""
     rule = (r.get('rule') or 'fixed').strip().lower()

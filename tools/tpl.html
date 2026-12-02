@@ -564,6 +564,11 @@ function wagerCalc(w, N, S, OFF) {
     if (!N) return out(0, w.note || 'Counting starts Tuesday 1 December', 'pending');
     return gate(rate * n * fx, `${fM(rate, c)} × ${fKm(n)} km over ${w.over} km a day (${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(', ')})${rands(rate * n)}${done ? '' : ' so far'}`);
   }
+  if (rule === 'per_km_over_total') {   // rate per km above `over` km in total over the 10 days
+    const per = who.map(([a]) => [a, Math.max(0, (OFF[a] || 0) - w.over)]), n = d3.sum(per, p => p[1]);
+    if (!N) return out(0, w.note || 'Counting starts Tuesday 1 December', 'pending');
+    return gate(rate * n * fx, `${fM(rate, c)} × ${fKm(n)} km over ${w.over} km (${per.map(([a]) => `${fname(a)} ${fKm(OFF[a] || 0)} km`).join(', ')})${done ? '' : ' so far'}`);
+  }
   if (rule === 'per_day_run') {   // rate per day the person logs a run or walk
     const per = who.map(e => [e[0], days(e).filter(d => dayKm(e[0], d) > 0).length]), n = d3.sum(per, p => p[1]);
     if (!N) return out(0, w.note || 'Counting starts Tuesday 1 December', 'pending');
@@ -1195,7 +1200,7 @@ function currentBook() {
     w = { ...wagerCalc(w, 0, [], OFF0) };
     if (w.rule === 'if_ahead_alltime') { const [[a], [b]] = w.who, all = n => d3.sum(HIST.runs, r => r[1] === n ? r[3] : 0), ka = all(a), kb = all(b); w.calc = `All time so far: ${fname(a)} ${fKm(ka)} km, ${fname(b)} ${fKm(kb)} km, so ${fKm(Math.abs(kb - ka))} km ${ka > kb ? 'ahead' : 'to go'}`; }
     else if (w.rule === 'per_day_beat') w.calc = `${START}. Each day compared with ${DATA.year}: R100 if club km for the day is higher, R100 if more runners come to the hosted run (up to R200 a day)`;
-    else if (['per_km_over', 'per_day_run', 'if_total', 'if_100', 'per_new_finisher'].includes(w.rule) || w.state === 'counting' || (w.rule === 'per_km' && w.who.length)) w.calc = w.note ? START + '. ' + w.note : START;
+    else if (['per_km_over', 'per_km_over_total', 'per_day_run', 'if_total', 'if_100', 'per_new_finisher'].includes(w.rule) || w.state === 'counting' || (w.rule === 'per_km' && w.who.length)) w.calc = w.note ? START + '. ' + w.note : START;
     if (!(w.rule === 'if_yes' && w.state !== 'pending')) { w.zar = 0; w.state = 'pending'; delete w.pot; }
     return w;
   });

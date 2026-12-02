@@ -52,6 +52,7 @@ Columns: no, wager, payer, rule, who, day, rate, currency, fx, km, count, amount
 |---|---|---|
 | fixed | amount | amount |
 | per_km_over | rate × km above `over` km on each day, for the names in `who` | rate, who, over |
+| per_km_over_total | rate × km above `over` km in total over the 10 days | rate, who, over |
 | per_day_run | rate × days each name in `who` logs a run or walk | rate, who |
 | per_hosted | rate × hosted runs the name is on the attendance list for (`Name:1-4` limits the days) | rate, who |
 | if_total | amount if the names in `who` reach `over` km between them | who, over, amount |
