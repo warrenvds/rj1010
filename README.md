@@ -26,7 +26,7 @@ Add `--final` from 07:00 on Saturday 12 December. Before 2 December it refuses t
 | `crews.csv` | name, crew | Runners who team up; everyone else is in a surname crew |
 | `attendance.csv` | day, name | Hosts' lists of who came to each hosted run |
 | `extras.csv` | name, kind, owner, day, km | Kids (`kid`) and pets (`pet`) without Strava, one row per day; their R1/km and R2 shortfall go on the parent's or owner's bill |
-| `manual_entries.csv` | Kobus's Retro_Joes_Manual_Run_Entries.csv from Drive, copied in each refresh | Kids and pets (participant_category RJ Kid / RJ Pet, billed to `owner` or else `source_athlete_name`) and runners without Strava |
+| `manual_entries.csv` | Retro_Joes_Manual_Run_Entries Google Sheet (Drive id 1ki3jO-8Lf6vG68v0VZQKNajuv9x1PV6j49KOonoWNzE, export as CSV), copied in each refresh | Kids and pets (participant_category RJ Kid / RJ Pet, billed to `owner` or else `source_athlete_name`) and runners without Strava |
 | `participants.csv` | name | Sign someone up by hand (they never rename their runs). Everyone else signs up by putting "RJ" or "Retro" in the name or description of any run in the 10 days; build with `--everyone` to count all club members |
 | `strava_ids.csv` | name, athlete_id | Club roster from Kobus, for the Strava profile link on each runner's card (the export's own ids take precedence) |
 | `partners.csv` | day, club, joins_rj, time, name, meeting_point, meeting_url, route_url, km, note | Bedfordview Athletics (BCC): `yes` = joins our hosted run that day; otherwise their own run, shown as an alternative on the host card |

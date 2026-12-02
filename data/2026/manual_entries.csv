@@ -1,2 +1,4 @@
 entry_id,athlete_name,participant_category,activity_date,activity_type,distance_km,source_athlete_name,source_activity_id,source_activity_url,data_notes
-manual-rj-kid-rafael-baiocchi-21184530692,Rafael Baiocchi,RJ Kid,2026-12-01,Run,10.33,Jono Baiocchi,21184530692,https://www.strava.com/activities/21184530692,Participant completed the same run per organizer; distance taken from the linked activity.
+manual-rj-kid-rafael-baiocchi-21184522114,Rafael Baiocchi,RJ Kid,2026-12-01,Run,10.33,Paige Lindenberg,21184522114,https://www.strava.com/activities/21184522114,Participant completed the same run per organizer; distance taken from the linked activity.
+manual-rj-kid-rafael-baiocchi-21197665054,Rafael Baiocchi,RJ Kid,2026-12-02,Run,10.47,Paige Lindenberg,21197665054,https://www.strava.com/activities/21197665054,Participant completed the same run per organizer; distance taken from the linked activity.
+manual-rj-kid-taylor-van-der-struys-21197597167,Taylor van der Struys,RJ Kid,2026-12-02,Run,10.58,Warren van der Struys,21197597167,https://www.strava.com/activities/21197597167,Participant completed the same run per organizer; distance taken from the linked activity.
