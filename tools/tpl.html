@@ -142,6 +142,7 @@ td.fin { color: var(--ok); }
 .faq summary::after { content: '+'; position: absolute; right: 4px; top: 0; font-size: 20px; line-height: 1; color: var(--gold-text, #a07a00); }
 .faq[open] summary::after { content: '\2212'; }
 .faq p { margin: 8px 0 0; }
+.came { margin: 8px 0 4px; font-size: 14px; } .came summary { cursor: pointer; font-weight: 600; } .came p { margin: 6px 0 0; line-height: 1.6; }
 .calc { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .pill.wst-won { color: var(--good, #2e7d32); } .pill.wst-lost { color: var(--muted); } .pill.wst-pending { color: var(--gold-text); }
 .pill { display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid currentColor; padding: 0 5px; margin-left: 5px; vertical-align: 1px; color: var(--gold-text); }
@@ -1040,6 +1041,8 @@ function drawHosts() {
         el('dt', {}, 'Route'), el('dd', {}, h.route === 'TBC' ? 'To be confirmed' : h.route_url ? el('a', { href: h.route_url, target: '_blank', rel: 'noopener' }, h.route) : h.route), el('dt', {}, 'Treats'), el('dd', {}, h.treats === 'TBC' ? 'A surprise' : h.treats),
         (DATA.attendance || {})[h.day] ? [el('dt', {}, 'Turnout'), el('dd', {}, DATA.attendance[h.day].length + ' ran')] : null,
         el('dt', {}, 'Last year'), el('dd', {}, h.turnout_2025 + ' ran on Day ' + h.day)),
+      (DATA.attendance || {})[h.day] ? el('details', { class: 'came' }, el('summary', {}, `Who came (${DATA.attendance[h.day].length})`),
+        el('p', {}, ...DATA.attendance[h.day].flatMap((n, i) => [i ? ', ' : '', ALL.some(x => x[0] === n) ? rn(n) : n, paw(n)]))) : null,
       partnerBox(h.day),
       el('div', { class: 'cal' }, (() => { const b = el('button', { type: 'button' }, 'Add to calendar'); b.onclick = () => icsDownload([h], `rj1010-day${h.day}.ics`); return b; })(),
         el('a', { href: gcal(h), target: '_blank', rel: 'noopener' }, 'Google Calendar'),
