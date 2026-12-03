@@ -42,3 +42,8 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 41,"R200 for every run Craig Jackson does with the RJ group in an RJ shirt, doubled to R400 when Dale Jackson joins him in one",Claudia Freeman,per_count,,,200,,,,,,,,Runs to be confirmed (a run with Dale counts twice)
 42,R500 if Natalia Gomes's total km beat her word count in the WhatsApp group from 2 to 10 Dec,Kieren Jacobsen,if_yes,,,,,,,,,500,no,Not a chance
 43,R500 donated by Jono Baiocchi's sister to encourage him to finish the 10 days (on Paige's bill),Paige Lindenberg,fixed,,,,,,,,,500,,
+44,R200 if Bianca Morais gets everyone lost again on the Day 3 run and makes it look unplanned,Natalia Gomes,if_yes,,,,,,,,,200,pending,
+45,"Man United v Newcastle with Kieren Jacobsen: the winner donates R200, the loser runs Day 3 in the other team's jersey. Newcastle won 2-1, so Rainer pays and Kieren wears black and white",Rainer Nowicki,fixed,,,,,,,,,200,,
+46,"Rainer's Man United v Newcastle poll, R50 buy-in: Tarryn backed Man United, Newcastle won 2-1",Tarryn Jacobsen,fixed,,,,,,,,,50,,
+47,"Rainer's Man United v Newcastle poll, R50 buy-in: Carlos backed Man United, Newcastle won 2-1",Carlos Morais,fixed,,,,,,,,,50,,
+48,"Rainer's Man United v Newcastle poll, R50 buy-in: Diego backed Man United, Newcastle won 2-1",Diego Hamuy Blanco,fixed,,,,,,,,,50,,
