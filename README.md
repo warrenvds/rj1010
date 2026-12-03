@@ -89,3 +89,14 @@ From 2 Dec evening, Kobus keeps the two inputs in the **Production** subfolder (
 2. **One morning pack to Warren:** the recap to post, the not-opted-in list for him to approve (he replies with names, they go into participants.csv), club members not scraped, wagers settled overnight, anything odd.
 3. **One batch of changes a day**, around 13:00 or when Warren says "batch": attendance, push-ups, wager updates, and queued wagers (only once there are 5 or more; the queue lives in the go-live plan doc).
 4. **GitHub only.** The claude.ai copy is frozen as a backup and no longer republished.
+
+
+## Checks before every publish (tools/refresh.sh)
+
+1. **Build** (build_data.py): refuses broken host rows or columns; reports opt-ins, skipped rows and **NAME CHECK** lines (a name in attendance, wagers, crews or opt-ins that matches nobody, with the closest match).
+2. **Recount** (tools/test/recount.py): every runner's km recomputed straight from the export by Strava athlete id, written separately from the build. Any mismatch stops the publish.
+3. **Guard** (tools/guard.py): compared with the last published build (data/2026/builds/latest.json). Stops if club km for published days fell more than 2%, a runner disappeared, or someone's km for a past day dropped. FORCE=1 overrides.
+4. **Page check** (tools/test/ux.js): new-visitor walkthrough on a phone screen. Any issue stops the publish.
+5. **Snapshot**: each published build is kept as data/2026/builds/dayN.json, so any day can be audited or rolled back.
+
+The checks live in the repo (tools/test, setup: `bash tools/test/setup.sh`), not in a scratch folder.

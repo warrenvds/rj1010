@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright'); const fs = require('fs');
 const src = process.argv[2], tag = process.argv[3] || 'x', OUT = '/tmp/claude-0/ux/';
 fs.mkdirSync(OUT, { recursive: true });
-const d3src = fs.readFileSync('/home/claude/rj26/node_modules/d3/dist/d3.min.js', 'utf8');
+const d3src = fs.readFileSync(require('path').join(__dirname, 'node_modules/d3/dist/d3.min.js'), 'utf8');
 fs.writeFileSync(OUT + tag + '.html', fs.readFileSync(src, 'utf8').replace(/<script src=[^>]+><\/script>/, () => '<script>' + d3src + '</script>'));
 const URL0 = 'file://' + OUT + tag + '.html';
 const issues = [], note = (...a) => issues.push(a.join(' '));

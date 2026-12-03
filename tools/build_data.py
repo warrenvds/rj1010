@@ -167,9 +167,16 @@ def wager_row(r, i):
             'status': (r.get('status') or '').lower(), 'note': r.get('note', '')}
 people = {a[0] for a in D['acts']}
 flagged = set()
+import difflib
 def check(name, where):
-    if name and name not in people and name != 'Others' and (name, where) not in flagged:
-        flagged.add((name, where)); report.append(f"  {where}: '{name}' has no activities yet (spelling? fine if they only pay)")
+    now = {a[0] for a in D['acts']}
+    KNOWN = now | set(globals().get('ids', {})) | set(D.get('extras', {}))   # runners, club members (by name), kids and pets
+    if not name or name in now or name == 'Others' or (name, where) in flagged or name.lower() == 'tbc': return
+    flagged.add((name, where))
+    if name in KNOWN: report.append(f"  {where}: '{name}' has no km yet (fine if they only pay, or are still hidden on Strava)")
+    else:
+        near = difflib.get_close_matches(name, sorted(KNOWN), n=1, cutoff=0.75)
+        report.append(f"  NAME CHECK {where}: '{name}' matches nobody" + (f" - did you mean '{near[0]}'?" if near else " (not in the club list or the export)"))
 if D.get('preview'):   # the replay page also lists this year's wager book as it fills up
     load_aliases(os.path.join(HERE, '..', 'data', '2026'))
     f26 = os.path.join(HERE, '..', 'data', '2026', 'wagers.csv')

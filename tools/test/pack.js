@@ -1,6 +1,6 @@
 // prints the morning pack: recap, wagers settled, and money headline, read from the built page
-const fs = require('fs'), { chromium } = require(require.resolve('playwright', { paths: ['/home/claude/rj26'] }));
-const d3 = fs.readFileSync('/home/claude/rj26/node_modules/d3/dist/d3.min.js', 'utf8');
+const fs = require('fs'), { chromium } = require('playwright');
+const d3 = fs.readFileSync(require('path').join(__dirname, 'node_modules/d3/dist/d3.min.js'), 'utf8');
 (async () => {
   fs.writeFileSync('/tmp/rj-pack.html', fs.readFileSync(process.argv[2], 'utf8').replace(/<script src=[^>]+><\/script>/, () => '<script>' + d3 + '</script>'));
   const b = await chromium.launch(), p = await b.newPage(), e = []; p.on('pageerror', x => e.push(x.message));
