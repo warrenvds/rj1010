@@ -148,6 +148,16 @@ else:
     D = dict(base, acts=acts, year=year, start=start.isoformat(), parts=[], alltime={},
              window=f"{start:%A %-d} to {start + dt.timedelta(days=9):%A %-d %B}", note='')
 
+# Kobus's Profile Coverage tab: visible_unreadable_count > 0 = Strava showed activities we couldn't read (lower bound on a partial feed)
+try:
+    wb_cov = openpyxl.load_workbook(A.src, read_only=True) if A.src != '2025' else None
+    if wb_cov and 'Profile Coverage' in wb_cov.sheetnames:
+        cr = list(wb_cov['Profile Coverage'].iter_rows(values_only=True)); ch = [str(c or '').strip().lower() for c in cr[0]]
+        if 'visible_unreadable_count' in ch:
+            ni = next((i for i, c in enumerate(ch) if 'name' in c), 0); ui = ch.index('visible_unreadable_count')
+            hid = [(tidy(r[ni]), r[ui]) for r in cr[1:] if r[ui] not in (None, '') and float(r[ui] or 0) > 0]
+            if hid: report.append(f"  hidden activities seen but unreadable ({len(hid)}): " + ', '.join(f"{n} {int(float(c))}" for n, c in hid))
+except Exception as e: report.append(f"  Profile Coverage tab not read ({e})")
 # hand-kept side files
 RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_km_over_total', 'per_day_run', 'per_hosted', 'if_total'}
 def wager_row(r, i):

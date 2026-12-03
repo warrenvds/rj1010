@@ -7,6 +7,10 @@ cd "$(dirname "$0")/.."
 X="$1"; shift
 OUT=/tmp/rj-live.json; T=tools/test
 [ -d $T/node_modules ] || bash $T/setup.sh
+if [ -n "$STATUS" ]; then   # Kobus's scrape_status.json: STATUS=<path> [FILE_ID=..] [REV=..]
+  set +e; python3 tools/check_status.py "$STATUS" $FILE_ID $REV | tee /tmp/rj-status.txt; rc=${PIPESTATUS[0]}; set -e
+  [ $rc = 0 ] || [ "$FORCE" = 1 ] || { echo "SCRAPE NOT VERIFIED (status check $rc): rebuild from the last verified export instead"; exit 1; }
+fi
 python3 tools/build_data.py "$X" 2026-12-01 "$OUT" "$@" > /tmp/rj-report.txt 2>&1 || { cat /tmp/rj-report.txt; echo "BUILD FAILED, nothing published"; exit 1; }
 python3 $T/recount.py "$X" "$OUT" | tee /tmp/rj-recount.txt || { echo "RECOUNT MISMATCH, nothing published"; exit 1; }
 python3 tools/guard.py "$OUT" data/2026/builds/latest.json | tee /tmp/rj-guard.txt || exit 1

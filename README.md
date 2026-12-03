@@ -93,7 +93,8 @@ From 2 Dec evening, Kobus keeps the two inputs in the **Production** subfolder (
 
 ## Checks before every publish (tools/refresh.sh)
 
-1. **Build** (build_data.py): refuses broken host rows or columns; reports opt-ins, skipped rows and **NAME CHECK** lines (a name in attendance, wagers, crews or opt-ins that matches nobody, with the closest match).
+0. **Scrape status** (tools/check_status.py, from 4 Dec): download Production/scrape_status.json and pass `STATUS=<path> FILE_ID=<workbook id> REV=<workbook revision>`. Only a `complete` scrape for today's window, whose id and revision match `live_file_id` and `live_revision`, is built. `partial` = keep the last verified export (data/2026/builds and the previous download), report `profiles_not_covered` and the coverage report link; manual-sheet changes can still be rebuilt against that export. Missing, stale or mismatched = alert Warren.
+1. **Build** (build_data.py): refuses broken host rows or columns; reports opt-ins, skipped rows, hidden activities from Kobus's Profile Coverage tab (visible_unreadable_count > 0), and **NAME CHECK** lines (a name in attendance, wagers, crews or opt-ins that matches nobody, with the closest match).
 2. **Recount** (tools/test/recount.py): every runner's km recomputed straight from the export by Strava athlete id, written separately from the build. Any mismatch stops the publish.
 3. **Guard** (tools/guard.py): compared with the last published build (data/2026/builds/latest.json). Stops if club km for published days fell more than 2%, a runner disappeared, or someone's km for a past day dropped. FORCE=1 overrides.
 4. **Page check** (tools/test/ux.js): new-visitor walkthrough on a phone screen. Any issue stops the publish.
