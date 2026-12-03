@@ -492,7 +492,8 @@ const HAS_WALKS = DATA.acts.some(x => isWalk(x[3]));
 const fam = {};
 for (const n of Object.keys(byRunner)) { const k = surname(n).toLowerCase(); (fam[k] = fam[k] || []).push(n); }
 const CREWS = DATA.crews || {};
-const crewOf = n => { if (CREWS[n]) return CREWS[n]; const f = fam[surname(n).toLowerCase()]; return f && f.length > 1 ? 'Team ' + surname(f[0]) : ''; };
+const crewOf = n => { if (n in CREWS) return CREWS[n] === '-' ? '' : CREWS[n];   // '-' in crews.csv = not in a crew
+ const f = fam[surname(n).toLowerCase()]; return f && f.length > 1 ? 'Team ' + surname(f[0]) : ''; };
 
 function officialKm(N) { const m = {}; for (const [a, d, k] of ALL) if (d <= N) m[a] = (m[a] || 0) + k; return m; }
 function longestRuns(N) { const m = {}; for (const [a, d, k, t] of ALL) if (d <= N && !isWalk(t)) m[a] = Math.max(m[a] || 0, k); return m; }
