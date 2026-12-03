@@ -2,7 +2,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 1,€1 for every km Alberto Riccardi runs in a Speedo in Italy,Claudia Freeman,per_km,,,1,EUR,19.15,,,,,,Speedo km to be confirmed by Alberto
 2,R50 for every runner who completes the 10/10 (100 km) for the first time,Kieren Jacobsen,per_new_finisher,,,50,,,,,,,,
 3,R2 per km run outside South Africa,Kieren Jacobsen,per_km,Alberto Riccardi,,2,,,,,,,,Anyone else running abroad gets added
-4,R10 for every runner at his hosted run on Friday (Day 4),Kieren Jacobsen,per_attendee,,4,10,,,,,,,,
+4,"R10 for every runner at his hosted run on Friday (Day 4), doubled for anyone in RJ or BCC gear",Kieren Jacobsen,per_attendee,,4,10,,,,,,,,Gear count to come after the run
 5,R500 if Tarryn Jacobsen completes 100 km in 10 days,Kieren Jacobsen,if_100,Tarryn Jacobsen,,,,,,,,500,,
 6,R500 if Diego Hamuy Blanco overtakes Jessica Hamuy Blanco on all-time 10/10 km,Kieren Jacobsen,if_ahead_alltime,Diego Hamuy Blanco;Jessica Hamuy Blanco,,,,,,,,500,,
 7,R500 if Claudia promises to stop making pledges for people to run in Speedos,Kieren Jacobsen,if_yes,,,,,,,,,500,pending,"Over to you, Claudia"
@@ -43,7 +43,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 42,R500 if Natalia Gomes's total km beat her word count in the WhatsApp group from 2 to 10 Dec,Kieren Jacobsen,if_yes,,,,,,,,,500,no,Not a chance
 43,R500 donated by Jono Baiocchi's sister to encourage him to finish the 10 days (on Paige's bill),Paige Lindenberg,fixed,,,,,,,,,500,,
 44,R200 if Bianca Morais gets everyone lost again on the Day 3 run and makes it look unplanned,Natalia Gomes,if_yes,,,,,,,,,200,pending,
-45,"Man United v Newcastle with Kieren Jacobsen: the winner donates R200, the loser runs Day 3 in the other team's jersey. Newcastle won 2-1, so Rainer pays and Kieren wears black and white",Rainer Nowicki,fixed,,,,,,,,,200,,
+45,"Man United v Newcastle with Kieren Jacobsen: the winner donates R200, the loser runs Day 3 in the other team's jersey. Newcastle won 2-1, so Rainer pays and Kieren wears black and white",Rainer Nowicki,fixed,,,,,,,,,200,,Kieren ran Day 3 in a Newcastle jersey
 46,"Rainer's Man United v Newcastle poll, R50 buy-in: Tarryn backed Man United, Newcastle won 2-1",Tarryn Jacobsen,fixed,,,,,,,,,50,,
 47,"Rainer's Man United v Newcastle poll, R50 buy-in: Carlos backed Man United, Newcastle won 2-1",Carlos Morais,fixed,,,,,,,,,50,,
 48,"Rainer's Man United v Newcastle poll, R50 buy-in: Diego backed Man United, Newcastle won 2-1",Diego Hamuy Blanco,fixed,,,,,,,,,50,,

@@ -597,7 +597,8 @@ function wagerCalc(w, N, S, OFF) {
   if (rule === 'per_attendee') {
     const d = w.day, n = ((DATA.attendance || {})[d] || []).length;
     if (N < d || !n) return out(0, `Counted from the Day ${d} attendance list`, 'pending');
-    return out(rate * n * fx, `${fM(rate, c)} × ${n} runner${n === 1 ? '' : 's'} on Day ${d}${rands(rate * n)}`, 'counting');
+    const g = w.count || 0;   // extra rate for each runner in club gear (count = how many)
+    return out(rate * (n + g) * fx, `${fM(rate, c)} × ${n} runner${n === 1 ? '' : 's'} on Day ${d}${g ? `, doubled for ${g} in RJ or BCC gear` : w.note ? '. ' + w.note : ''}${rands(rate * (n + g))}`, 'counting');
   }
   if (rule === 'per_day_beat') {   // per day: club km beat the same day last year, and/or the hosted run had more runners than last year
     const hit = []; let n = 0;   // R100 for each of the two, so at most twice the rate a day
