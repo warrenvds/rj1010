@@ -32,6 +32,7 @@ base = json.load(open(os.path.join(HERE, 'data2025.json')))
 TYPES = {'run': 'Run', 'trail run': 'Trail Run', 'treadmill': 'Treadmill', 'treadmill workout': 'Treadmill',
          'virtual run': 'Treadmill', 'walk': 'Walk', 'hike': 'Walk'}
 report = []
+TRANSFER = set()
 SCRAPED = set()   # activity ids in the export, so a manual stand-in is dropped once the scraper catches up
 
 def tidy(name):
@@ -87,6 +88,9 @@ else:
     year = start.year
     side = A.side or os.path.join(HERE, '..', 'data', str(year))
     load_aliases(side)
+    # manual-sheet rows marked "credit transfer": the Strava activity was someone else's run (Finn on Lezanne's watch), so it leaves the watch owner's total
+    TRANSFER = {(r.get('source_activity_id') or '').strip() for r in read('manual_entries.csv') if 'credit transfer' in (r.get('data_notes') or '').lower() and (r.get('source_activity_id') or '').strip()}
+
     ws = openpyxl.load_workbook(A.src, data_only=True)['Activities']
     rows = list(ws.iter_rows(values_only=True)); h = [str(c).strip() if c else c for c in rows[0]]
     need = {'athlete_name', 'activity_date', 'activity_type', 'distance_km', 'activity_id'}
@@ -100,6 +104,7 @@ else:
         SCRAPED.add(aid)
         if not aid: skip['no activity id'] += 1; continue
         if aid in seen: skip['duplicate activity'] += 1; continue
+        if aid in TRANSFER: skip['credited to someone else (manual sheet)'] += 1; continue
         seen.add(aid)
         d = r['activity_date']
         try: d = d.date() if hasattr(d, 'date') else dt.date.fromisoformat(str(d)[:10])
@@ -255,6 +260,7 @@ if os.path.exists(roster):
         for r in csv.DictReader(fh):
             if (r.get('athlete_id') or '').strip().isdigit(): ids[tidy(r['name'])] = r['athlete_id'].strip()
 ids.update(globals().get('export_ids', {}))
+D['transfers'] = sorted(TRANSFER)
 D['strava'] = {n: i for n, i in ids.items() if n in {a[0] for a in D['acts']}}
 # partner clubs (Bedfordview Athletics / BCC): which hosted runs they join, and their own runs on the other days
 pp = os.path.join(side, 'partners.csv') if os.path.exists(os.path.join(side, 'partners.csv')) else os.path.join(HERE, '..', 'data', '2026', 'partners.csv')

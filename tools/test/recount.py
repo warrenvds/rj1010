@@ -11,6 +11,7 @@ for r in rows[1:]:
     r = dict(zip(h, r)); aid = str(r.get('activity_id') or '').strip()
     if not aid or aid in seen: continue
     seen.add(aid)
+    if aid in set(D.get('transfers', [])): continue   # credited to someone else via the manual sheet
     d = r['activity_date']; d = d.date() if hasattr(d, 'date') else dt.date.fromisoformat(str(d)[:10])
     day = (d - start).days + 1
     if str(r['activity_type']).strip().lower() in OK and 1 <= day <= N and 0 < float(r['distance_km'] or 0) <= 250:
