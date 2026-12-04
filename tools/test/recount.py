@@ -25,7 +25,8 @@ for name, km in page.items():
     i = str(ids.get(name) or '').strip()
     if not i: noid.append(name); continue
     checked += 1
-    if abs(by_id.get(i, 0) - km) > 0.05: bad.append(f"{name}: page {km:.2f} km, export {by_id.get(i, 0):.2f} km")
+    exp = by_id.get(i, 0) + D.get('manual_km', {}).get(name, 0)   # plus hand entries from the manual sheet
+    if abs(exp - km) > 0.05: bad.append(f"{name}: page {km:.2f} km, export + manual {exp:.2f} km")
 print(f"recount: {checked} runners checked against the export by Strava id, {len(bad)} mismatches; page total {sum(page.values()):.1f} km through day {N}")
 if noid: print("  no Strava id (manual entries, checked by hand):", ', '.join(noid))
 for b in bad: print("  MISMATCH", b)

@@ -246,6 +246,7 @@ if A.src != '2025' or os.path.isdir(side):
         if kind: D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner') or r.get('source_athlete_name'))}
         typ = TYPES.get((r.get('activity_type') or 'run').strip().lower(), 'Run')
         D['acts'].append([n, day, round(km, 2), typ, None, None, None])
+        if not kind: D.setdefault('manual_km', {})[n] = round(D.get('manual_km', {}).get(n, 0) + km, 2)   # for the independent recount
         report.append(f"  manual entry: {n} day {day} {km:.2f} km" + (f" ({kind} of {D['extras'][n]['owner']})" if kind else ''))
     D['crews'] = {tidy(r['name']): r['crew'] for r in read('crews.csv') if r.get('name') and r.get('crew')}
     att = defaultdict(list)
