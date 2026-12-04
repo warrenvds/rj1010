@@ -2,7 +2,7 @@
 # Build, check and publish in one go, then print the morning pack.
 # usage: tools/refresh.sh <export.xlsx> [extra build_data args]     MSG="what changed;" to label the commit, FORCE=1 to override the guard
 # Download the newest Kobus files first (README: "Which Kobus files to use"). First time on a new machine: bash tools/test/setup.sh
-set -e
+set -eo pipefail
 cd "$(dirname "$0")/.."
 X="$1"; shift
 OUT=/tmp/rj-live.json; T=tools/test
