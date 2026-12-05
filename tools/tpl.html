@@ -597,7 +597,7 @@ function wagerCalc(w, N, S, OFF) {
     return gate(v * fx, `${fM(rate, c)} × ${rule === 'per_km' ? fKm(n) + ' km' : fInt(n)}${parts}${rands(v)}${done ? '' : ' so far'}`);
   }
   if (rule === 'per_attendee') {
-    const d = w.day, n = ((DATA.attendance || {})[d] || []).length;
+    const d = w.day, n = turnoutOf(d);   // names list, or the photo head count
     if (N < d || !n) return out(0, `Counted from the Day ${d} attendance list`, 'pending');
     const g = w.count || 0;   // extra rate for each runner in club gear (count = how many)
     return out(rate * (n + g) * fx, `${fM(rate, c)} × ${n} runner${n === 1 ? '' : 's'} on Day ${d}${g ? `, doubled for ${g} in RJ or BCC gear` : w.note ? '. ' + w.note : ''}${rands(rate * (n + g))}`, 'counting');

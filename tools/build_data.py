@@ -170,6 +170,8 @@ def wager_row(r, i):
     rule = (r.get('rule') or 'fixed').strip().lower()
     if rule not in RULES: report.append(f"  wager {r.get('no')}: unknown rule '{rule}', shown as fixed"); rule = 'fixed'
     who = []
+    if (r.get('who') or '').strip() == '@abroad':   # everyone in abroad.csv, for the days they're away
+        r = dict(r); r['who'] = ';'.join(f"{a['name']}:{a.get('from_day') or 1}-{a.get('to_day') or 10}" for a in read('abroad.csv') if a.get('name'))
     for x in (r.get('who') or '').split(';'):
         x = x.strip()
         if not x: continue
