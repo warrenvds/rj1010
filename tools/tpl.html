@@ -606,7 +606,7 @@ function wagerCalc(w, N, S, OFF) {
     const hit = []; let n = 0;   // R100 for each of the two, so at most twice the rate a day
     for (let d = 1; d <= N; d++) {
       const prev = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] === d ? r[3] : 0), now = d3.sum(ALL, x => x[1] === d ? x[2] : 0);
-      const h = (DATA.hosts || []).find(h => +h.day === d), att = ((DATA.attendance || {})[d] || []).length, pa = h ? +h.turnout_2025 || 0 : 0;
+      const h = (DATA.hosts || []).find(h => +h.day === d), att = turnoutOf(d), pa = h ? +h.turnout_2025 || 0 : 0;
       const why = [now > prev ? 'km' : '', att && att > pa ? 'runners' : ''].filter(Boolean);
       if (why.length) { hit.push(`D${d} ${why.join(' + ')}`); n += why.length; }
     }
@@ -1019,6 +1019,7 @@ function drawDays() {
   $('recap').value = recap(N, S, T, crews(S));
 }
 // partner club (Bedfordview Athletics / BCC): joins some hosted runs, runs its own on the other days
+const turnoutOf = d => Math.max(((DATA.attendance || {})[d] || []).length, +((DATA.turnout || {})[d] || 0));   // names list, or a head count from the photo
 const PARTNERS = DATA.partners || [], partnerOn = d => PARTNERS.find(p => p.day === +d);
 const PNAME = 'Bedfordview Athletics (BCC)';
 function partnerBox(day) {
@@ -1039,7 +1040,7 @@ function drawHosts() {
     el('div', { class: 'bd' }, el('div', { class: 'who' }, h.host),
       el('dl', {}, el('dt', {}, 'Start'), el('dd', {}, h.time), el('dt', {}, 'Meet'), el('dd', {}, h.meeting_point === 'TBC' ? 'To be confirmed' : h.meeting_url ? el('a', { href: h.meeting_url, target: '_blank', rel: 'noopener' }, h.meeting_point) : h.meeting_point),
         el('dt', {}, 'Route'), el('dd', {}, h.route === 'TBC' ? 'To be confirmed' : h.route_url ? el('a', { href: h.route_url, target: '_blank', rel: 'noopener' }, h.route) : h.route), el('dt', {}, 'Treats'), el('dd', {}, h.treats === 'TBC' ? 'A surprise' : h.treats),
-        (DATA.attendance || {})[h.day] ? [el('dt', {}, 'Turnout'), el('dd', {}, DATA.attendance[h.day].length + ' ran')] : null,
+        turnoutOf(h.day) ? [el('dt', {}, 'Turnout'), el('dd', {}, (((DATA.attendance || {})[h.day] || []).length >= turnoutOf(h.day) ? '' : 'about ') + turnoutOf(h.day) + ' ran')] : null,
         el('dt', {}, 'Last year'), el('dd', {}, h.turnout_2025 + ' ran on Day ' + h.day)),
       (DATA.attendance || {})[h.day] ? el('details', { class: 'came' }, el('summary', {}, `Who came (${DATA.attendance[h.day].length})`),
         el('p', {}, ...DATA.attendance[h.day].flatMap((n, i) => [i ? ', ' : '', ALL.some(x => x[0] === n) ? rn(n) : n, paw(n)]))) : null,

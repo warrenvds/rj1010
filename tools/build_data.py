@@ -253,6 +253,7 @@ if A.src != '2025' or os.path.isdir(side):
     for r in read('attendance.csv'):
         if r.get('day', '').isdigit() and r.get('name'): att[int(r['day'])].append(tidy(r['name']))
     D['attendance'] = {d: sorted(set(v)) for d, v in att.items()}
+    D['turnout'] = {r['day']: int(r['count']) for r in read('turnout.csv') if (r.get('day') or '').isdigit() and (r.get('count') or '').isdigit()}   # head counts when there's no full name list (photo count)
 # Strava profile links: the club roster (name, athlete_id), then the export's own ids, which win
 ids = {}
 roster = os.path.join(side, 'strava_ids.csv') if os.path.exists(os.path.join(side, 'strava_ids.csv')) else os.path.join(HERE, '..', 'data', '2026', 'strava_ids.csv')
