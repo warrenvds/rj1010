@@ -33,8 +33,8 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 32,R100 because Tana Viviers made these wagers,Kent Raines,fixed,,,,,,,,,100,,
 33,R100 for every 10/10 day Natalia Gomes runs,Sean Jones,per_day_run,Natalia Gomes,,100,,,,,,,,
 34,"R1,500 if Reece Jacobsen and Lyndon Le Roux run 150 km between them",Tristan Eley,if_total,Reece Jacobsen;Lyndon Le Roux,,,,,,,150,1500,,
-35,R20 for every km Tana Viviers runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana Viviers:5-5,,20,,,,,,,pending,Crown photo required
-36,"R10 for every km Tana Viviers runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana Viviers:5-5,,10,,,,,,,pending,Photo of the full outfit required
+35,R20 for every km Tana Viviers runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana Viviers:5-5,,20,,,,,,,yes,Photo evidence from Warren (Day 5)
+36,"R10 for every km Tana Viviers runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana Viviers:5-5,,10,,,,,,,yes,Photo evidence from Warren (Day 5)
 37,R20 for every km Tana Viviers runs on Sun 6 Dec in the same outfit,Natalia Gomes,per_km,Tana Viviers:6-6,,20,,,,,,,pending,Photo of the full outfit required
 38,R500 for every weekday hosted run Daniela Gomes Brazao attends,Natalia Gomes,per_hosted,Daniela Gomes Brazao:1-4;Daniela Gomes Brazao:7-10,,500,,,,,,,,
 39,R10 for every km Jono Baiocchi runs over 50 km,Kyle McWilliam,per_km_over_total,Jono Baiocchi,,10,,,,,50,,,
