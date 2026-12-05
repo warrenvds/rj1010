@@ -52,3 +52,8 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 51,R100 if Natalia Gomes doesn't say anything to anyone for 5 km on the Day 4 run,Nick Matulovich,if_yes,,,,,,,,,100,yes,Confirmed by Warren
 52,R200 if Natalia Gomes doesn't say anything to anyone for 5 km on the Day 4 run,Christine Lew,if_yes,,,,,,,,,200,yes,Confirmed by Warren
 53,R100 for every child at the Day 5 hosted run,Christine Lew,per_count,,,100,,,,11,,,,"11 kids: Taylor, Anna, Ava, Oliver, Gemma, Laura, Natalina, Grayson, Malakai, Rafael and Max"
+54,R200 if Paulo Pereira arrives at the Day 6 hosted run (06:30),Claudia Freeman,if_yes,,,,,,,,,200,pending,Settled from the Day 6 attendance list
+55,R30 for every km Leigh Papadopulos runs,Greg Papadopulos,per_km,Leigh Papadopulos,,30,,,,,,,,
+56,R500 if Team Jacobsen (Tarryn and Kieren) reach 220 km between them,Greg Papadopulos,if_total,Tarryn Jacobsen;Kieren Jacobsen,,,,,,,220,500,,
+57,R500 if Team Morais (Bianca and Carlos) reach 220 km between them,Greg Papadopulos,if_total,Bianca Morais;Carlos Morais,,,,,,,220,500,,
+58,R500 if Jono Baiocchi pushes the pram (own child) for at least 50% of his remaining km,Greg Papadopulos,if_yes,,,,,,,,,500,pending,
