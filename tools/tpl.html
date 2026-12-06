@@ -178,6 +178,7 @@ td.fin { color: var(--ok); }
 .steps3 .sn { font-family: "Saira Condensed", sans-serif; font-weight: 800; font-size: 26px; line-height: 1; margin-bottom: 6px; }
 .bank dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 8px 0; } .bank dt { color: var(--muted); } .bank dd { margin: 0; }
 #m-owe { width: 100%; } @media (max-width: 560px) { #m-owe { font-size: 14px; } #m-owe td.name { white-space: normal; word-break: break-word; } #m-owe th, #m-owe td { padding-left: 4px; padding-right: 4px; } }
+.fact { padding: 8px 0; border-bottom: 1px solid var(--line); } .fact:last-child { border-bottom: 0; } .fact .ft { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .03em; } .fact .fv { font-family: "Saira Condensed", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; } .fact .fd { font-size: 14px; }
 .faq ol, .faq ul { margin: 8px 0 0; padding-left: 1.3rem; } .faq li { margin: 3px 0; }
 .award { border: 1px solid var(--line); border-top: 4px solid var(--ink); padding: 12px 14px; background: var(--panel); }
 .award .t { font-family: "Saira Condensed", sans-serif; font-weight: 800; font-size: 20px; text-transform: uppercase; line-height: 1.1; }
@@ -328,7 +329,7 @@ footer b { color: var(--gold); }
       <p class="note">Tap a badge to see everyone who has it.</p>
       <div class="awards" id="a-badges"></div>
     </div>
-    <div class="card"><h3>All-time distance</h3><p class="note">Every 10/10 since 2018, including this year’s km.</p><div class="scroll" style="max-height:30rem"><table id="a-alltime"></table></div></div>
+    <div hidden><table id="a-alltime"></table></div>
   </section>
 
   <!-- HOSTS -->
@@ -368,9 +369,23 @@ footer b { color: var(--gold); }
   <section class="page" id="p-past" hidden>
     <div>
       <h2>Previous challenges</h2>
-      <p class="note">Every RJ 10/10 since the first one in 2018. Pick a year.</p>
+      <p class="note">Every RJ 10/10 since the first one in 2018. Pick a year, or see them all together.</p>
       <div class="years" id="yearpick" role="group" aria-label="Pick a year"></div>
     </div>
+    <div id="y-all" hidden>
+      <div class="yearhead"><span class="yr">2018–<span id="ya-last"></span></span><span class="ed" id="ya-ed"></span></div>
+      <p class="lead" id="ya-lead"></p>
+      <div class="stats" id="ya-stats"></div>
+      <div class="card"><h3>Year by year</h3><div class="scroll"><table id="ya-years"></table></div></div>
+      <div class="grid2">
+        <div class="card"><h3>Km logged each day, all years</h3><p class="note">Every year’s club total for that day of the challenge, added up (daily figures from 2019). Tap a bar for the detail.</p><div class="chart" id="ya-bars"></div></div>
+        <div class="card"><h3>Days in numbers</h3><div id="ya-facts"></div></div>
+      </div>
+      <div><h2>Every runner, every year</h2><p class="note">Total 10/10 km since 2018 (this year’s km included), how many 10/10s each runner has done and their average per year.</p>
+        <div class="tbar"><input type="search" id="ya-q" placeholder="Find a runner" aria-label="Find a runner"><span class="cnt" id="ya-cnt"></span></div>
+        <div class="scroll" style="max-height:34rem"><table id="ya-runners"></table></div></div>
+    </div>
+    <div id="y-one">
     <div class="yearhead"><span class="yr" id="y-year"></span><span class="ed" id="y-ed"></span></div>
     <p class="lead" id="y-lead"></p>
     <div class="stats" id="y-stats"></div>
@@ -392,10 +407,9 @@ footer b { color: var(--gold); }
       <p class="note" id="y-wagers-note"></p>
       <div class="scroll"><table id="y-wagers"></table></div>
     </div>
-    <div class="grid2">
-      <div class="card"><h3>Funds raised each year</h3><p class="note">Tap a bar for the km and people behind it.</p><div class="chart" id="y-hist"></div></div>
-      <div hidden><table id="y-alltime"></table></div>
     </div>
+    <div class="card"><h3>Funds raised each year</h3><p class="note">Tap a bar for the km and people behind it.</p><div class="chart" id="y-hist"></div></div>
+    <div hidden><table id="y-alltime"></table></div>
   </section>
 
   <!-- CHARITIES -->
@@ -686,7 +700,7 @@ function leaderboard(id, S, N) {
   const tbl = $(id + '-table'), q = $(id + '-q').value.trim().toLowerCase();
   const s = sorts[id] = sorts[id] || { k: 'rank', dir: 1 };
   const maxDay = d3.max(S, r => d3.max(r.d)) || 1;
-  const cols = [['rank', '#'], ['a', 'Runner', 'l'], ['crew', 'Crew', 'l']].concat(d3.range(1, 11).map(i => ['d' + i, 'D' + i])).concat([['total', 'Total km'], ['badges', 'Badges', 'l']]);
+  const cols = [['rank', '#'], ['a', 'Runner', 'l'], ['total', 'Total km'], ['crew', 'Crew', 'l']].concat(d3.range(1, 11).map(i => ['d' + i, 'D' + i])).concat([['badges', 'Badges', 'l']]);
   const sortable = ['rank', 'a', 'crew', 'total'];
   const val = (r, k) => k.startsWith('d') && k.length <= 3 && k !== 'a' ? r.d[+k.slice(1) - 1] : r[k];
   const rows = S.filter(r => !q || r.a.toLowerCase().includes(q) || r.crew.toLowerCase().includes(q))
@@ -705,13 +719,13 @@ function leaderboard(id, S, N) {
   const body = el('tbody', {}, rows.map(r => el('tr', {},
     el('td', {}, String(r.rank)),
     el('td', { class: 'name' }, rn(r.a), paw(r.a), r.isNew ? el('span', { class: 'pill' }, 'new') : null),
+    el('td', { class: 'tot' + (r.total >= 100 ? ' fin' : '') }, d3.format('.1f')(r.total)),
     el('td', { class: 'l crew' }, r.crew),
     d3.range(10).map(i => {
       if (i >= N) return el('td', { class: 'day' }, '');
       const v = r.d[i];
       return el('td', { class: 'day', style: v > 0 ? `background: color-mix(in srgb, var(--gold) ${Math.round(10 + 80 * Math.min(1, v / Math.min(30, maxDay)))}%, transparent)` : 'color: var(--muted)' }, v > 0 ? d3.format('.1f')(v) : '·');
     }),
-    el('td', { class: 'tot' + (r.total >= 100 ? ' fin' : '') }, d3.format('.1f')(r.total)),
     el('td', { class: 'l' }, r.badges))));
   tbl.replaceChildren(el('thead', {}, head), body);
 }
@@ -1306,7 +1320,58 @@ function pastTable(rows, daily) {
     el('td', { class: 'l' }, [r.run === 10 ? '★' : '', r.total >= 99.995 ? '💯' : ''].filter(Boolean).join(' ')))));
   $('y-table').replaceChildren(el('thead', {}, head), body);
 }
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function drawAllYears() {
+  const past = HIST.history.slice().sort((a, b) => a.year - b.year), people = new Set(HIST.runs.filter(r => r[0] !== DATA.year && !HIST.pets.includes(r[1])).map(r => r[1]));
+  const km = d3.sum(past, h => h.km), funds = d3.sum(past, h => h.funds);
+  $('ya-last').textContent = past[past.length - 1].year;
+  $('ya-ed').textContent = `${past.length} challenges`;
+  $('ya-lead').replaceChildren(el('b', {}, fInt(people.size)), ' different people have taken part since 2018, covering ', el('b', {}, fInt(Math.round(km)) + ' km'), ' and raising ', el('b', {}, fR(funds)), ' for the kids. This year is on top of that.');
+  $('ya-stats').replaceChildren(
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(people.size)), el('div', { class: 'l' }, 'people since 2018')),
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(km))), el('div', { class: 'l' }, 'km')),
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(funds)), el('div', { class: 'l' }, 'raised')),
+    el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(km / d3.sum(past, h => h.participants)))), el('div', { class: 'l' }, 'km per runner per year, on average')));
+  $('ya-years').replaceChildren(el('thead', {}, el('tr', {}, ['Year', 'Runners', '100 km+', 'Km', 'Avg per runner', 'Raised'].map((t, i) => el('th', { class: i ? '' : 'l' }, t)))),
+    el('tbody', {}, past.slice().reverse().map(h => el('tr', {}, el('td', { class: 'l' }, (() => { const a = el('a', { href: '#past-' + h.year }, String(h.year)); a.onclick = ev => { ev.preventDefault(); pastYear = h.year; history.replaceState(null, '', '#past-' + h.year); drawPast(); }; return a; })()),
+      el('td', {}, fInt(h.participants)), el('td', {}, fInt(h.finishers)), el('td', {}, fInt(Math.round(h.km))), el('td', {}, fKm(h.km / h.participants)), el('td', { class: 'tot' }, fR(h.funds))))));
+  // day totals by year
+  const dt = new Map();
+  for (const [y, a, d, k] of HIST.runs) if (y !== DATA.year && y !== 2018 && d >= 1 && d <= 10) { const key = y + '-' + d; dt.set(key, (dt.get(key) || 0) + k); }
+  const cells = [...dt].map(([key, k]) => { const [y, d] = key.split('-').map(Number); return { y, d, k, wd: new Date(y, 11, d).getDay() }; });
+  const byDay = d3.range(1, 11).map(d => { const c = cells.filter(x => x.d === d); return { d, km: d3.sum(c, x => x.k), n: c.length, best: d3.greatest(c, x => x.k) }; });
+  const box = $('ya-bars'); box.replaceChildren();
+  const W = box.clientWidth || 500, Hh = 220, m = { t: 18, r: 4, b: 24, l: 46 };
+  const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${Hh}`);
+  const x = d3.scaleBand(d3.range(1, 11), [m.l, W - m.r]).padding(.28), yy = d3.scaleLinear([0, d3.max(byDay, r => r.km) || 1], [Hh - m.b, m.t]).nice();
+  axes(svg, x, yy, W, Hh, m, d => 'D' + d, d3.format(','));
+  const bw = Math.min(32, x.bandwidth()), top = d3.greatest(byDay, r => r.km);
+  svg.selectAll('rect.b').data(byDay).join('rect').attr('class', 'b').attr('x', r => x(r.d) + (x.bandwidth() - bw) / 2).attr('width', bw).attr('y', r => yy(r.km)).attr('height', r => yy(0) - yy(r.km))
+    .attr('fill', r => r === top ? css('--gold') : css('--ink')).attr('stroke', css('--ink'))
+    .on('pointermove', (ev, r) => tip(box, [[`Day ${r.d}, all years`, null, 1], [fInt(Math.round(r.km)) + ' km over ' + r.n + ' years'], ['Best: ' + r.best.y + ', ' + fInt(Math.round(r.best.k)) + ' km']], ev)).on('pointerleave', () => untip(box));
+  const hi = d3.greatest(cells, c => c.k), lo = d3.least(cells, c => c.k);
+  const wd = d3.rollups(cells, v => d3.mean(v, c => c.k), c => c.wd).sort((a, b) => b[1] - a[1]);
+  const fact = (t, v, d) => el('div', { class: 'fact' }, el('div', { class: 'ft' }, t), el('div', { class: 'fv' }, v), d ? el('div', { class: 'fd' }, d) : null);
+  $('ya-facts').replaceChildren(
+    fact('Biggest day ever', fInt(Math.round(hi.k)) + ' km', `Day ${hi.d}, ${WD[hi.wd]} ${hi.d} December ${hi.y}`),
+    fact('Quietest day', fInt(Math.round(lo.k)) + ' km', `Day ${lo.d}, ${WD[lo.wd]} ${lo.d} December ${lo.y}`),
+    fact('Best day of the week', WD[wd[0][0]], `${fInt(Math.round(wd[0][1]))} km on average`),
+    fact('Toughest day of the week', WD[wd[wd.length - 1][0]], `${fInt(Math.round(wd[wd.length - 1][1]))} km on average`),
+    fact('Strongest day of the challenge', 'Day ' + top.d, `${fInt(Math.round(top.km / top.n))} km a year on average`));
+  allYearsTable();
+}
+function allYearsTable() {
+  const q = $('ya-q').value.trim().toLowerCase(), at = allTime(standings(LATEST)).filter(r => !HIST.pets.includes(r.a)), list = at.map((r, i) => ({ ...r, i: i + 1 })).filter(r => !q || r.a.toLowerCase().includes(q));
+  $('ya-cnt').textContent = `${list.length} of ${at.length} runners`;
+  $('ya-runners').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Runner'), el('th', {}, 'Km'), el('th', {}, '10/10s'), el('th', {}, 'Avg/yr'))),
+    el('tbody', {}, list.slice(0, q ? 400 : 100).map(r => el('tr', {}, el('td', {}, String(r.i)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'tot' }, fInt(Math.round(r.k))), el('td', {}, String(r.ys.size)), el('td', {}, fInt(Math.round(r.k / Math.max(1, r.ys.size))))))));
+}
+$('ya-q').addEventListener('input', allYearsTable);
 function drawPast() {
+  const all = pastYear === 'all';
+  $('y-all').hidden = !all; $('y-one').hidden = all;
+  document.querySelectorAll('#yearpick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.year === String(pastYear))));
+  if (all) { drawAllYears(); histChart('y-hist'); return; }
   const y = pastYear, H = HIST.history.find(h => h.year === y), rows = yearStandings(y), daily = y !== 2018;
   document.querySelectorAll('#yearpick button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.year === y)));
   const ed = HIST.history.filter(h => h.year <= y).length;
@@ -1359,6 +1424,7 @@ function drawPast() {
   $('y-alltime').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Runner'), el('th', {}, 'Editions'), el('th', {}, 'Km'))),
     el('tbody', {}, at.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', {}, String(r.ys.size)), el('td', { class: 'tot' }, fInt(Math.round(r.k)))))));
 }
+{ const b = el('button', { type: 'button', 'data-year': 'all' }, 'All years'); b.onclick = () => { pastYear = 'all'; history.replaceState(null, '', '#past-all'); drawPast(); }; $('yearpick').append(b); }
 for (const y of HYEARS) { const b = el('button', { type: 'button', 'data-year': y }, String(y)); b.onclick = () => { pastYear = y; $('y-q').value = ''; history.replaceState(null, '', '#past-' + y); drawPast(); }; $('yearpick').append(b); }
 $('y-q').addEventListener('input', () => pastTable(yearStandings(pastYear), pastYear !== 2018));
 
@@ -1385,6 +1451,7 @@ function hit(tab) {
 function show() {
   const [hn, hy] = location.hash.slice(1).split('-');
   if (hn === 'past' && HYEARS.includes(+hy)) pastYear = +hy;
+  if (hn === 'past' && hy === 'all') pastYear = 'all';
   const name = pages[hn] ? hn : 'current';
   document.querySelectorAll('section.page').forEach(s => s.hidden = s.id !== 'p-' + name);
   document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === name) { a.setAttribute('aria-current', 'page'); const w = a.parentElement; if (a.offsetLeft + a.offsetWidth > w.scrollLeft + w.clientWidth || a.offsetLeft < w.scrollLeft) w.scrollLeft = a.offsetLeft - 16; } else a.removeAttribute('aria-current'); });
