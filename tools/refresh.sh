@@ -25,6 +25,7 @@ git -c user.name="Warren van der Struys" -c user.email="warrenvds@users.noreply.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01E4X9djz4jgCCquvU2urwao" || true
 git -c push.negotiate=true push -q origin main
+[ -s data/2026/pending_manual.csv ] && { echo "=== MANUAL ROWS TO ADD (once the adult's activity is in the export)"; tail -n +2 data/2026/pending_manual.csv; }
 echo "=== NAMES TO CHECK"; grep "NAME CHECK" /tmp/rj-report.txt || echo "  none"
 echo "=== REPORT"; grep -v "NAME CHECK\|has no activities yet\|has no km yet" /tmp/rj-report.txt
 echo "=== PACK"; node $T/pack.js "$PWD/index.html"
