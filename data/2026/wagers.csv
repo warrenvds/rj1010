@@ -13,8 +13,8 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 12,R10 for everyone who comes to the final dinner on the 10th,Carlos Morais,per_count,,,10,,,,,,,,Head count after the dinner
 13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,yes,All the Ghislenis ran together
 14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,pending,
-15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,,500,pending,Proof required
-16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,190,,,,"Justin 20 (Day 2), 30 (Day 4), 30 (Day 5), 30 (Day 6); Jono 20 (Day 4), 30 (Day 5), 30 (Day 6)"
+15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,,500,yes,Done on the flight from China
+16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,230,,,,"Justin 140, Jono 90 (to Day 7)"
 17,¥380 (CNY) if Jessica Hamuy Blanco does a run in China wearing a MAGA hat,Nick Matulovich,if_yes,,,,CNY,2.62,,,,380,pending,Photos required
 18,R100 for every first-time 10/10 runner who reaches 100 km or more,Nick Matulovich,per_new_finisher,,,100,,,,,,,,
 19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,,500,yes,Suit and cigar on Day 4
@@ -70,4 +70,6 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 69,Greg's poll: R100 if Diego Hamuy Blanco reaches 200 km,Jono Baiocchi,if_total,Diego Hamuy Blanco,,,,,,,200,100,,
 70,Greg's poll: R100 if Diego Hamuy Blanco reaches 200 km,Greg Papadopulos,if_total,Diego Hamuy Blanco,,,,,,,200,100,,
 71,R250 if Diego Hamuy Blanco reaches 200 km,Carlos Morais,if_total,Diego Hamuy Blanco,,,,,,,200,250,,
-72,R500 if Diego Hamuy Blanco goes over 225 km,Nick Matulovich,if_total,Diego Hamuy Blanco,,,,,,,225.01,500,,
+72,"R500 if Diego Hamuy Blanco goes over 225 km, or R3,000 instead if he reaches 236 km",Nick Matulovich,if_total,Diego Hamuy Blanco,,,,,236,3000,225.01,500,,
+73,"R2,000 donation for the drinks the Platō owner paid for on Day 5",Carlos Morais,fixed,,,,,,,,,2000,,
+74,R400 collected in cash by Claudia from a passer-by on Day 7,Bianca Morais,fixed,,,,,,,,,400,,

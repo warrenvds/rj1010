@@ -615,8 +615,9 @@ function wagerCalc(w, N, S, OFF) {
     return gate(rate * hit.length * fx, `${fM(rate, c)} × ${hit.length} hosted run${hit.length === 1 ? '' : 's'}${hit.length ? ' (Day ' + hit.join(', ') + ')' : ''}${done ? '' : ' so far'}`);
   }
   if (rule === 'if_total') {   // amount if the names in who reach `over` km between them
-    const per = who.map(([a]) => [a, OFF[a] || 0]), n = d3.sum(per, p => p[1]), met = n >= w.over;
-    return out(met ? w.amount * fx : 0, `${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(' + ')} = ${fKm(n)} of ${w.over} km`, met ? 'won' : done ? 'lost' : 'pending');
+    const per = who.map(([a]) => [a, OFF[a] || 0]), n = d3.sum(per, p => p[1]), top = w.km && n >= w.km, met = top || n >= w.over;   // optional higher tier: km column = threshold, count = amount (replaces the base amount)
+    const amt = top ? w.count : w.amount, tier = w.km ? ` (${fR(w.count)} instead at ${fKm(w.km)} km)` : '';
+    return out(met ? amt * fx : 0, `${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(' + ')} = ${fKm(n)} of ${fKm(Math.ceil(w.over))} km${tier}`, met ? 'won' : done ? 'lost' : 'pending');
   }
   if (rule === 'per_km' || rule === 'per_count') {
     const unit = rule === 'per_km' ? 'km' : '';
