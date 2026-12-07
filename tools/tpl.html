@@ -617,7 +617,7 @@ function wagerCalc(w, N, S, OFF) {
   if (rule === 'if_total') {   // amount if the names in who reach `over` km between them
     const per = who.map(([a]) => [a, OFF[a] || 0]), n = d3.sum(per, p => p[1]), top = w.km && n >= w.km, met = top || n >= w.over;   // optional higher tier: km column = threshold, count = amount (replaces the base amount)
     const amt = top ? w.count : w.amount, tier = w.km ? ` (${fR(w.count)} instead at ${fKm(w.km)} km)` : '';
-    return out(met ? amt * fx : 0, `${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(' + ')} = ${fKm(n)} of ${fKm(Math.ceil(w.over))} km${tier}`, met ? 'won' : done ? 'lost' : 'pending');
+    return out(met ? amt * fx : 0, `${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(' + ')} = ${fKm(n)} ${w.over % 1 ? 'of over ' + fInt(Math.floor(w.over)) : 'of ' + fKm(w.over)} km${tier}`, met ? 'won' : done ? 'lost' : 'pending');
   }
   if (rule === 'per_km' || rule === 'per_count') {
     const unit = rule === 'per_km' ? 'km' : '';
