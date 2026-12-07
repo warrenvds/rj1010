@@ -17,6 +17,8 @@ python3 tools/guard.py "$OUT" data/2026/builds/latest.json | tee /tmp/rj-guard.t
 python3 tools/make_site.py "$OUT" index.html > /dev/null
 node $T/ux.js "$PWD/index.html" 2>&1 | tail -1 | tee /tmp/rj-ux.txt
 grep -q "ISSUES none" /tmp/rj-ux.txt || { git checkout -- index.html; echo "PAGE CHECK FAILED, nothing published"; exit 1; }
+node $T/sorttest.js "$PWD/index.html" 2>&1 | tail -8 | tee /tmp/rj-sort.txt
+grep -q "SORT ISSUES none" /tmp/rj-sort.txt || { git checkout -- index.html; echo "TABLE CHECK FAILED, nothing published"; exit 1; }
 N=$(python3 -c "import json;print(json.load(open('$OUT'))['through'])")
 cp "$OUT" data/2026/builds/latest.json; cp "$OUT" data/2026/builds/day$N.json
 git add -A

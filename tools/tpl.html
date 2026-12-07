@@ -680,10 +680,10 @@ function wagerBook(N, list = DATA.wagers || []) {
 }
 const STATE = { pending: 'open', won: 'won', lost: 'lost' };
 function wagerTable(id, book, opts = {}) {
-  $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', { class: 'l wopt' }, 'Paid by'), el('th', {}, 'Amount'))),
+  $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', {}, 'Amount'), el('th', { class: 'l wopt' }, 'Paid by'))),
     el('tbody', {}, book.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager, STATE[w.state] ? el('span', { class: 'pill wst-' + w.state }, STATE[w.state]) : null, opts.calc !== false && w.calc ? el('div', { class: 'calc' }, w.calc) : null, el('div', { class: 'calc wmob' }, 'Paid by ', rn(w.payer))),
-      el('td', { class: 'l wopt' }, rn(w.payer)),
-      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && w.pot ? fR(w.pot) + '?' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? (w.amount || (w.count || (w.who || []).length) ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : fR(w.rate * (w.fx || 1)) + ' each?') : '–') : w.state === 'lost' ? 'R0' : fR(w.zar))))));
+      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && w.pot ? fR(w.pot) + '?' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? (w.amount || (w.count || (w.who || []).length) ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : fR(w.rate * (w.fx || 1)) + ' each?') : '–') : w.state === 'lost' ? 'R0' : fR(w.zar)),
+      el('td', { class: 'l wopt' }, rn(w.payer))))));
 }
 function statStrip(box, t) {
   box.replaceChildren(
@@ -702,8 +702,8 @@ function leaderboard(id, S, N) {
   const s = sorts[id] = sorts[id] || { k: 'rank', dir: 1 };
   const maxDay = d3.max(S, r => d3.max(r.d)) || 1;
   const cols = [['rank', '#'], ['a', 'Runner', 'l'], ['total', 'Total km'], ['crew', 'Crew', 'l']].concat(d3.range(1, 11).map(i => ['d' + i, 'D' + i])).concat([['badges', 'Badges', 'l']]);
-  const sortable = ['rank', 'a', 'crew', 'total'];
-  const val = (r, k) => k.startsWith('d') && k.length <= 3 && k !== 'a' ? r.d[+k.slice(1) - 1] : r[k];
+  const sortable = ['rank', 'a', 'crew', 'total', 'badges'].concat(d3.range(1, N + 1).map(i => 'd' + i));
+  const val = (r, k) => k === 'badges' ? (r.badges ? r.badges.split(' ').length : 0) : k.startsWith('d') && k.length <= 3 && k !== 'a' ? r.d[+k.slice(1) - 1] : r[k];
   const rows = S.filter(r => !q || r.a.toLowerCase().includes(q) || r.crew.toLowerCase().includes(q))
     .sort((x, y) => { const a = val(x, s.k), b = val(y, s.k); return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * s.dir; });
   $(id + '-cnt').textContent = `${rows.length} of ${S.length} runners`;
@@ -712,7 +712,7 @@ function leaderboard(id, S, N) {
     if (sortable.includes(k)) {
       th.setAttribute('aria-sort', s.k === k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none');
       const b = el('button', { type: 'button' }, lab);
-      b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'total' ? -1 : 1); s.k = k; leaderboard(id, S, N); };
+      b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'total' || k === 'badges' || /^d\d+$/.test(k) ? -1 : 1); s.k = k; leaderboard(id, S, N); };
       th.append(b);
     } else th.textContent = lab;
     return th;
@@ -887,7 +887,7 @@ function drawAwards(N, S, T) {
   // all-time
   const at = allTime(S).slice(0, 30);
   $('a-alltime').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Runner'), el('th', {}, 'Km'), el('th', {}, '10/10s'), el('th', {}, 'Avg/yr'))), el('tbody', {}, at.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'tot' }, fInt(Math.round(r.k))), el('td', {}, String(r.ys.size)), el('td', {}, fInt(Math.round(r.k / Math.max(1, r.ys.size))))))));
-  $('a-champs').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, 'Year'), el('th', { class: 'l' }, 'Champion'), el('th', {}, 'Runners'), el('th', {}, 'Club km'))), el('tbody', {}, HIST.history.map(h => ({ year: h.year, funds: h.funds, final: h.final, km: h.km, people: h.participants, top: h.top })).reverse().map(h => el('tr', {}, el('td', { class: 'l' }, String(h.year)), el('td', { class: 'name' }, rn(h.top)), el('td', {}, String(h.people)), el('td', {}, fInt(h.km))))));
+  $('a-champs').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, 'Year'), el('th', { class: 'l' }, 'Champion'), el('th', {}, 'Club km'), el('th', {}, 'Runners'))), el('tbody', {}, HIST.history.map(h => ({ year: h.year, funds: h.funds, final: h.final, km: h.km, people: h.participants, top: h.top })).reverse().map(h => el('tr', {}, el('td', { class: 'l' }, String(h.year)), el('td', { class: 'name' }, rn(h.top)), el('td', { class: 'tot' }, fInt(h.km)), el('td', {}, String(h.people))))));
 }
 
 // ---------- recap ----------
@@ -964,8 +964,8 @@ function drawGoals() {
 // ---------- kids and pets ----------
 function smallBoard(id, S, set, empty) {
   const rows = S.filter(r => set.has(r.a));
-  $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Name'), el('th', { class: 'l' }, 'Runs with'), el('th', {}, 'Days'), el('th', {}, 'Km'))),
-    el('tbody', {}, rows.length ? rows.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'l' }, ownerOf(r.a) ? rn(ownerOf(r.a)) : r.crew), el('td', {}, `${r.run}/${LATEST}`), el('td', { class: 'tot' }, fKm(r.total))))
+  $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Name'), el('th', {}, 'Km'), el('th', { class: 'l' }, 'Runs with'), el('th', {}, 'Days'))),
+    el('tbody', {}, rows.length ? rows.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'tot' }, fKm(r.total)), el('td', { class: 'l' }, ownerOf(r.a) ? rn(ownerOf(r.a)) : r.crew), el('td', {}, `${r.run}/${LATEST}`)))
       : [el('tr', {}, el('td', { colspan: 5, class: 'l', style: 'color: var(--muted)' }, empty))]));
 }
 
@@ -1040,8 +1040,8 @@ function drawCurrent() {
   smallBoard('c-kids', S, KIDS, 'No kids logged yet.');
   smallBoard('c-pets', S, PETS, 'No pets logged yet.');
   const C = crews(S);
-  $('c-crews').replaceChildren(el('thead', {}, el('tr', {}, ['#', 'Crew', 'Runners', 'Total km', 'Avg km', 'Top runner'].map((h, i) => el('th', { class: i === 1 || i === 5 ? 'l' : '' }, h)))),
-    el('tbody', {}, C.map(r => el('tr', {}, el('td', {}, String(r.rank)), el('td', { class: 'name' }, r.c), el('td', {}, String(r.n)), el('td', {}, fKm(r.total)), el('td', { class: 'tot' }, fKm(r.avg)), el('td', { class: 'l' }, rn(r.top))))));
+  $('c-crews').replaceChildren(el('thead', {}, el('tr', {}, ['#', 'Crew', 'Avg km', 'Total km', 'Runners', 'Top runner'].map((h, i) => el('th', { class: i === 1 || i === 5 ? 'l' : '' }, h)))),
+    el('tbody', {}, C.map(r => el('tr', {}, el('td', {}, String(r.rank)), el('td', { class: 'name' }, r.c), el('td', { class: 'tot' }, fKm(r.avg)), el('td', {}, fKm(r.total)), el('td', {}, String(r.n)), el('td', { class: 'l' }, rn(r.top))))));
 }
 function drawDays() {
   const N = dayPicked, S = standings(N), T = totals(N, S);
@@ -1268,12 +1268,12 @@ function owesTable() {
   L.forEach(r => { r.kmr = r.r1 + r.r2; });
   const list = L.filter(r => !q || r.a.toLowerCase().includes(q)).sort((x, y) => { const a = x[s.k], b = y[s.k]; return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * s.dir; });
   $('m-cnt').textContent = `${list.length} of ${L.length} people`;
-  const cols = [['a', 'Name', 'l'], ['km', 'Km', 'opt'], ['kmr', 'Km R'], ['wag', 'Wagers'], ['due', 'Total'], ['paid', 'Paid', 'opt']];
+  const cols = [['a', 'Name', 'l'], ['due', 'Total'], ['km', 'Km', 'opt'], ['kmr', 'Km R'], ['wag', 'Wagers'], ['paid', 'Paid', 'opt']];
   const head = el('tr', {}, cols.map(([k, lab, cls]) => { const h = el('th', { class: cls || '', 'aria-sort': s.k === k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none' }); const b = el('button', { type: 'button' }, lab || 'Status'); b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'a' || k === 'status' ? 1 : -1); s.k = k; owesTable(); }; h.append(b); return h; }));
   const st = { Paid: 'color: var(--ok); font-weight: 600', 'Part paid': 'color: var(--gold-text); font-weight: 600', Outstanding: 'color: var(--muted)', Donation: 'color: var(--ok)' };
   $('m-owe').replaceChildren(el('thead', {}, head), el('tbody', {}, list.map(r => el('tr', {},
-    el('td', { class: 'name' }, rn(r.a), paw(r.a), r.fam ? el('div', { class: 'cnt' }, 'incl. ' + r.fam.map(([n, k]) => `${n.split(' ')[0]} ${fKm(k)} km`).join(', ')) : null), el('td', { class: 'opt' }, r.km ? fKm(r.km) : ''), el('td', {}, r.kmr ? fR(r.kmr) : ''), el('td', {}, r.wag ? fR(r.wag) : ''),
-    el('td', { class: 'tot' }, fR(r.due), r.status !== 'Outstanding' ? el('div', { class: 'cnt', style: st[r.status] }, r.status === 'Paid' ? 'Paid ✓' : r.status) : null), el('td', { class: 'opt' }, r.paid ? fR(r.paid) : '')))));
+    el('td', { class: 'name' }, rn(r.a), paw(r.a), r.fam ? el('div', { class: 'cnt' }, 'incl. ' + r.fam.map(([n, k]) => `${n.split(' ')[0]} ${fKm(k)} km`).join(', ')) : null), 
+    el('td', { class: 'tot' }, fR(r.due), r.status !== 'Outstanding' ? el('div', { class: 'cnt', style: st[r.status] }, r.status === 'Paid' ? 'Paid ✓' : r.status) : null), el('td', { class: 'opt' }, r.km ? fKm(r.km) : ''), el('td', {}, r.kmr ? fR(r.kmr) : ''), el('td', {}, r.wag ? fR(r.wag) : ''), el('td', { class: 'opt' }, r.paid ? fR(r.paid) : '')))));
 }
 $('m-wq').addEventListener('input', drawBook);
 $('m-q').addEventListener('input', owesTable);
@@ -1304,20 +1304,21 @@ let pastYear = HYEARS[0];
 const pastSort = { k: 'rank', dir: 1 };
 function pastTable(rows, daily) {
   const q = $('y-q').value.trim().toLowerCase(), s = pastSort;
-  const list = rows.filter(r => !q || r.a.toLowerCase().includes(q)).sort((x, y) => { const a = x[s.k], b = y[s.k]; return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * s.dir; });
+  const pv = (r, k) => /^d\d+$/.test(k) ? r.d[+k.slice(1) - 1] : r[k];
+  const list = rows.filter(r => !q || r.a.toLowerCase().includes(q)).sort((x, y) => { const a = pv(x, s.k), b = pv(y, s.k); return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * s.dir; });
   $('y-cnt').textContent = `${list.length} of ${rows.length} runners`;
   const maxDay = d3.max(rows, r => d3.max(r.d)) || 1;
   const th = (k, lab, cls) => {
     const h = el('th', { class: cls || '', 'aria-sort': s.k === k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none' });
     const b = el('button', { type: 'button' }, lab);
-    b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'total' ? -1 : 1); s.k = k; pastTable(rows, daily); };
+    b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'total' || /^d\d+$/.test(k) ? -1 : 1); s.k = k; pastTable(rows, daily); };
     h.append(b); return h;
   };
-  const head = el('tr', {}, th('rank', '#'), th('a', 'Runner', 'l'), daily ? d3.range(1, 11).map(i => el('th', {}, 'D' + i)) : null, th('total', 'Total km'), el('th', { class: 'l' }, ''));
+  const head = el('tr', {}, th('rank', '#'), th('a', 'Runner', 'l'), th('total', 'Total km'), daily ? d3.range(1, 11).map(i => th('d' + i, 'D' + i)) : null, el('th', { class: 'l' }, ''));
   const body = el('tbody', {}, list.map(r => el('tr', {},
     el('td', {}, String(r.rank)), el('td', { class: 'name' }, rn(r.a), paw(r.a)),
-    daily ? r.d.map(v => el('td', { class: 'day', style: v > 0 ? `background: color-mix(in srgb, var(--gold) ${Math.round(10 + 80 * Math.min(1, v / Math.min(30, maxDay)))}%, transparent)` : 'color: var(--muted)' }, v > 0 ? d3.format('.1f')(v) : '·')) : null,
     el('td', { class: 'tot' + (r.total >= 99.995 ? ' fin' : '') }, d3.format('.1f')(r.total)),
+    daily ? r.d.map(v => el('td', { class: 'day', style: v > 0 ? `background: color-mix(in srgb, var(--gold) ${Math.round(10 + 80 * Math.min(1, v / Math.min(30, maxDay)))}%, transparent)` : 'color: var(--muted)' }, v > 0 ? d3.format('.1f')(v) : '·')) : null,
     el('td', { class: 'l' }, [r.run === 10 ? '★' : '', r.total >= 99.995 ? '💯' : ''].filter(Boolean).join(' ')))));
   $('y-table').replaceChildren(el('thead', {}, head), body);
 }
@@ -1333,9 +1334,9 @@ function drawAllYears() {
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(km))), el('div', { class: 'l' }, 'km')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(funds)), el('div', { class: 'l' }, 'raised')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(km / d3.sum(past, h => h.participants)))), el('div', { class: 'l' }, 'km per runner per year, on average')));
-  $('ya-years').replaceChildren(el('thead', {}, el('tr', {}, ['Year', 'Runners', '100 km+', 'Km', 'Avg per runner', 'Raised'].map((t, i) => el('th', { class: i ? '' : 'l' }, t)))),
+  $('ya-years').replaceChildren(el('thead', {}, el('tr', {}, ['Year', 'Km', 'Raised', 'Runners', '100 km+', 'Avg per runner'].map((t, i) => el('th', { class: i ? '' : 'l' }, t)))),
     el('tbody', {}, past.slice().reverse().map(h => el('tr', {}, el('td', { class: 'l' }, (() => { const a = el('a', { href: '#past-' + h.year }, String(h.year)); a.onclick = ev => { ev.preventDefault(); pastYear = h.year; history.replaceState(null, '', '#past-' + h.year); drawPast(); }; return a; })()),
-      el('td', {}, fInt(h.participants)), el('td', {}, fInt(h.finishers)), el('td', {}, fInt(Math.round(h.km))), el('td', {}, fKm(h.km / h.participants)), el('td', { class: 'tot' }, fR(h.funds))))));
+      el('td', { class: 'tot' }, fInt(Math.round(h.km))), el('td', { class: 'tot' }, fR(h.funds)), el('td', {}, fInt(h.participants)), el('td', {}, fInt(h.finishers)), el('td', {}, fKm(h.km / h.participants))))));
   // day totals by year
   const dt = new Map();
   for (const [y, a, d, k] of HIST.runs) if (y !== DATA.year && y !== 2018 && d >= 1 && d <= 10) { const key = y + '-' + d; dt.set(key, (dt.get(key) || 0) + k); }
@@ -1417,13 +1418,13 @@ function drawPast() {
   if (wg.length) {
     const hasAmt = wg.some(w => w.amount != null);
     $('y-wagers-note').textContent = hasAmt ? `${wg.length} wagers worth ${fR(d3.sum(wg, w => w.amount || 0))}, on top of R1 per km run and R2 per km short of 100.` : `${wg.length} wagers. Only the wording survives for this year, not what each came to.`;
-    $('y-wagers').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', { class: 'l' }, 'Paid by'), hasAmt ? el('th', {}, 'Amount') : null)),
-      el('tbody', {}, wg.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager), el('td', { class: 'l' }, rn(w.payer)), hasAmt ? el('td', { class: 'tot' }, w.amount == null ? '' : fR(w.amount)) : null))));
+    $('y-wagers').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), hasAmt ? el('th', {}, 'Amount') : null, el('th', { class: 'l' }, 'Paid by'))),
+      el('tbody', {}, wg.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager), hasAmt ? el('td', { class: 'tot' }, w.amount == null ? '' : fR(w.amount)) : null, el('td', { class: 'l' }, rn(w.payer))))));
   }
   histChart('y-hist');
   const at = allTime(standings(LATEST)).slice(0, 25);
-  $('y-alltime').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Runner'), el('th', {}, 'Editions'), el('th', {}, 'Km'))),
-    el('tbody', {}, at.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', {}, String(r.ys.size)), el('td', { class: 'tot' }, fInt(Math.round(r.k)))))));
+  $('y-alltime').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Runner'), el('th', {}, 'Km'), el('th', {}, 'Editions'))),
+    el('tbody', {}, at.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'tot' }, fInt(Math.round(r.k))), el('td', {}, String(r.ys.size))))));
 }
 { const b = el('button', { type: 'button', 'data-year': 'all' }, 'All years'); b.onclick = () => { pastYear = 'all'; history.replaceState(null, '', '#past-all'); drawPast(); }; $('yearpick').append(b); }
 for (const y of HYEARS) { const b = el('button', { type: 'button', 'data-year': y }, String(y)); b.onclick = () => { pastYear = y; $('y-q').value = ''; history.replaceState(null, '', '#past-' + y); drawPast(); }; $('yearpick').append(b); }
@@ -1494,6 +1495,43 @@ window.addEventListener('hashchange', show);
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(show, 200); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', show);
 setWalks(walksOn);
+
+// ---------- click-to-sort for every table without its own sorting ----------
+const tsort = new WeakMap();
+const cellVal = td => {
+  const t = (td ? td.textContent : '').replace(/[  \s]/g, ' ').trim();
+  if (!t || t === '–' || t === '·' || t === '-') return null;
+  const m = t.replace(/,/g, '').match(/^[R€¥]?\s*(-?\d+(?:\.\d+)?)/);
+  return m ? +m[1] : t.toLowerCase();
+};
+const r2t = td => td.textContent.replace(/[\u00a0\u202f\s]+/g, ' ').trim().toLowerCase();
+function sortRows(tbl) {
+  const st = tsort.get(tbl), tb = tbl.tBodies[0]; if (!st || !tb) return;
+  const rows = [...tb.rows]; if (rows.some(r => r.cells.length === 1 && r.cells[0].colSpan > 1)) return;
+  let v = rows.map(r => [r, cellVal(r.cells[st.i])]);
+  if (v.some(x => typeof x[1] === 'string')) v = v.map(x => [x[0], x[1] === null ? null : r2t(x[0].cells[st.i])]);   // mixed column: sort as text
+  v.sort((x, y) => { const a = x[1], b = y[1]; if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
+    return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b))) * st.dir; });
+  tb.append(...v.map(x => x[0]));
+  [...tbl.tHead.rows[0].cells].forEach((th, i) => th.setAttribute('aria-sort', i === st.i ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
+}
+function makeSortable(tbl) {
+  const hr = tbl.tHead && tbl.tHead.rows[0]; if (!hr || hr.dataset.ts || hr.querySelector('button')) return;
+  hr.dataset.ts = '1';
+  [...hr.cells].forEach((th, i) => {
+    const lab = th.textContent.trim(); if (!lab) return;
+    const b = el('button', { type: 'button' }, lab); th.replaceChildren(b); th.setAttribute('aria-sort', 'none');
+    b.onclick = () => {
+      const st = tsort.get(tbl), first = tbl.tBodies[0] && [...tbl.tBodies[0].rows].map(r => cellVal(r.cells[i])).find(x => x !== null);
+      tsort.set(tbl, st && st.i === i ? { i, dir: -st.dir } : { i, dir: typeof first === 'number' && lab !== '#' && !/^year$/i.test(lab) ? -1 : 1 });
+      sortRows(tbl);
+    };
+  });
+  sortRows(tbl);   // keep the viewer's chosen order when the table redraws
+}
+const sortAll = () => document.querySelectorAll('table').forEach(makeSortable);
+new MutationObserver(sortAll).observe(document.body, { childList: true, subtree: true });
+sortAll();
 </script>
 </body>
 </html>
