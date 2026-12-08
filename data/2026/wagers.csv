@@ -116,3 +116,11 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 115,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Daniel de Barros,if_yes,,,,,,,,,200,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
 116,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Jono Baiocchi,if_yes,,,,,,,,,200,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
 117,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Rainer Nowicki,if_yes,,,,,,,,,200,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
+118,"R1,000 for any piece of shelving taken from a Clicks and brought to the run",Rui Morais,if_yes,,,1000,,,,,,,pending,Photo required
+119,R10 per push-up for the six ladies who did 10 push-ups each on Day 8 (60 push-ups),Helen Coop,fixed,,,,,,,,,600,,
+120,The 100 km club: R10 for every runner who finishes the 10 days on 100 km or more (matching Warren's wager 84),Neil Caldwell,per_finisher,,,10,,,,,,,,
+121,"R200 if the club passes 8,000 km by the end of Day 10 (matching Warren's wager 85)",Neil Caldwell,if_club_total,,,,,,,,8000,200,,
+122,R100 for breaking the Day 5 and Day 6 records (matching Warren's wager 86),Neil Caldwell,fixed,,,,,,,,,100,,Day 5: 944 km against 920 km. Day 6: 967 km against 841 km
+123,R100 if the club breaks the Day 9 record (842 km) or the Day 10 record (964 km) (matching Warren's wager 87),Neil Caldwell,if_record,,9-10,,,,,,,100,,
+124,R75 for each of the last two hosted runs (Day 9 and Day 10) with 25 or more runners at the start (matching Warren's wager 88),Neil Caldwell,per_turnout,,9-10,75,,,,,25,,,
+125,"R3 for everyone who logs all 10 days, up to 50 people (matching Warren's wager 89)",Neil Caldwell,per_streak,,,3,,,,50,,,,
