@@ -82,3 +82,9 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 81,R200 if Sasha van der Struys gets onto the leaderboard,Jessica Hamuy Blanco,if_yes,,,,,,,,,200,yes,Sasha walked 3.04 km with Warren and Taylor on Day 7
 82,R500 if Kobus Engelbrecht does his Day 10 run in his dinosaur suit (or another full-body animal suit),Jessica Hamuy Blanco,if_yes,,,,,,,,,500,pending,Photo required
 83,R500 if Carla Johnson does her Day 10 run in her dinosaur suit (or another full-body animal suit),Jessica Hamuy Blanco,if_yes,,,,,,,,,500,pending,Photo required
+84,The 100 km club: R10 for every runner who finishes the 10 days on 100 km or more,Warren van der Struys,per_finisher,,,10,,,,,,,,
+85,"R200 if the club passes 8,000 km by the end of Day 10",Warren van der Struys,if_club_total,,,,,,,,8000,200,,
+86,R100 for breaking the Day 5 and Day 6 records,Warren van der Struys,fixed,,,,,,,,,100,,Day 5: 944 km against 920 km. Day 6: 967 km against 841 km
+87,R100 if the club breaks the Day 9 record (842 km) or the Day 10 record (964 km),Warren van der Struys,if_record,,9-10,,,,,,,100,,
+88,R75 for each of the last two hosted runs (Day 9 and Day 10) with 25 or more runners at the start,Warren van der Struys,per_turnout,,9-10,75,,,,,25,,,
+89,"R3 for everyone who logs all 10 days, up to 50 people",Warren van der Struys,per_streak,,,3,,,,50,,,,

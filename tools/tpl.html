@@ -614,6 +614,29 @@ function wagerCalc(w, N, S, OFF) {
     if (!N) return out(0, w.note || 'Counted from the hosted-run attendance lists', 'pending');
     return gate(rate * hit.length * fx, `${fM(rate, c)} × ${hit.length} hosted run${hit.length === 1 ? '' : 's'}${hit.length ? ' (Day ' + hit.join(', ') + ')' : ''}${done ? '' : ' so far'}`);
   }
+  if (rule === 'per_finisher') {   // rate per runner (not kids or pets) on 100 km or more; count = cap on runners (blank = no cap)
+    const ex = new Set([...Object.keys(EXTRAS), ...(HIST.pets || [])]);
+    const f = S.filter(r => r.off >= 100 && !ex.has(r.a)).map(r => r.a), n = w.count ? Math.min(f.length, w.count) : f.length;
+    return out(rate * n * fx, `${fM(rate, c)} × ${f.length} runner${f.length === 1 ? '' : 's'} on 100 km${w.count && f.length > w.count ? ` (capped at ${w.count})` : ''}${f.length && f.length <= 6 ? ' (' + listAnd(f.map(fname)) + ')' : ''}${done ? '' : ' so far'}`, n ? 'counting' : 'pending');
+  }
+  if (rule === 'if_club_total') {   // amount if the club's km reach `over` by Day 10
+    const km = d3.sum(dayTotals()), met = km >= w.over;
+    return out(met ? w.amount * fx : 0, `${fInt(Math.round(km))} of ${fInt(w.over)} km${met || done ? '' : ` (${fInt(Math.ceil(w.over - km))} km to go)`}`, met ? 'won' : done ? 'lost' : 'pending');
+  }
+  if (rule === 'if_record') {   // amount once if the club beats the all-time record on any of the days in `day` (e.g. 9-10)
+    const ds = String(w.day || '').split(/[-,]/).map(Number), list = ds.length === 2 && /-/.test(w.day) ? d3.range(ds[0], ds[1] + 1) : ds, DT = dayTotals();
+    const beat = list.filter(d => d <= N && REC[d] && DT[d] > REC[d].km), open = list.some(d => d > N);
+    return out(beat.length ? w.amount * fx : 0, list.map(d => `Day ${d} record ${fKm(REC[d] ? REC[d].km : 0)} km` + (d <= N ? `: ${fKm(DT[d])} km${DT[d] > (REC[d] ? REC[d].km : 0) ? ', broken' : ''}` : '')).join('; '), beat.length ? 'won' : open ? 'pending' : 'lost');
+  }
+  if (rule === 'per_turnout') {   // rate per hosted run (days in `day`) with at least `over` runners at the start
+    const ds = String(w.day || '').split('-').map(Number), list = d3.range(ds[0], (ds[1] || ds[0]) + 1), hit = list.filter(d => d <= N && turnoutOf(d) >= w.over);
+    return out(rate * hit.length * fx, list.map(d => `Day ${d}: ${d <= N ? (turnoutOf(d) || 'no count yet') : 'to come'}`).join(', ') + ` (needs ${w.over})`, hit.length ? 'counting' : list.some(d => d > N) ? 'pending' : 'lost');
+  }
+  if (rule === 'per_streak') {   // rate per runner (not kids or pets) who logs every day to Day 10; count = cap
+    const ex = new Set([...Object.keys(EXTRAS), ...(HIST.pets || [])]);
+    const f = S.filter(r => N && r.run === N && !ex.has(r.a)).length, n = w.count ? Math.min(f, w.count) : f;
+    return out(done ? rate * n * fx : 0, `${f} runner${f === 1 ? '' : 's'} ${done ? 'logged all 10 days' : `haven't missed a day after Day ${N}`}${w.count ? ` (up to ${w.count})` : ''}${done ? '' : `. Worth ${fR(rate * n * fx)} if they keep going`}`, done ? (n ? 'won' : 'lost') : 'pending');
+  }
   if (rule === 'crew_rank') {   // amount if crew `who` finishes in the top `count` crews; optional bonus `rate` if it averages more than `over` km per runner
     const C = crews(S), cn = who.length ? who[0][0] : '', r = C.find(x => x.c.toLowerCase() === cn.toLowerCase());
     const place = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
