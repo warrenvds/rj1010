@@ -1473,17 +1473,17 @@ function drawPast() {
     $('y-wagers').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), hasAmt ? el('th', {}, 'Amount') : null, el('th', { class: 'l' }, 'Paid by'))),
       el('tbody', {}, wg.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager), hasAmt ? el('td', { class: 'tot' }, w.amount == null ? '' : fR(w.amount)) : null, el('td', { class: 'l' }, rn(w.payer))))));
   }
-  // who paid what (years where the payment record survives)
-  const pay = (HIST.payments || []).filter(p => p[0] === y), other = p => /^others/i.test(p[1]);
+  // who paid what (years where the payment record survives), with the columns and values as kept in that year's sheet
+  const pay = (HIST.payments || []).filter(p => p[0] === y), other = p => /^others/i.test(p[2]), rv = x => +String(x || '').replace(/[R,\s]/g, '') || 0;
   $('y-pay-wrap').hidden = !pay.length;
   if (pay.length) {
-    const kmOf = d3.rollup(HIST.runs.filter(r => r[0] === y), v => d3.sum(v, r => r[3]), r => r[1]);
-    const ppl = pay.filter(p => !other(p)), oth = d3.sum(pay.filter(other), p => p[3]);
-    $('y-pay-note').textContent = `${fInt(ppl.filter(p => p[3] > 0).length)} people paid ${fR(d3.sum(ppl, p => p[3]))} in ${y}${oth ? `, plus ${fR(oth)} in donations not linked to a runner, for ${fR(d3.sum(pay, p => p[3]))} in all` : ''}. Paid is what each person actually gave: R1 per km, R2 per km short of 100, their wagers, and any extra they chose to add.`;
-    const draw = () => { const q = $('y-pq').value.trim().toLowerCase(), list = pay.filter(p => !q || p[1].toLowerCase().includes(q)).sort((a, b) => other(a) - other(b) || b[3] - a[3]);
+    const oth = d3.sum(pay.filter(other), p => rv(p[7])), all = d3.sum(pay, p => rv(p[7]));
+    $('y-pay-note').textContent = `${fInt(pay.filter(p => !other(p) && rv(p[7]) > 0).length)} people paid ${fR(all - oth)} in ${y}${oth ? `, plus ${fR(oth)} in donations not linked to a runner, for ${fR(all)} in all` : ''}. Figures as recorded in the ${y} sheet. A negative balance means they paid more than was due.`;
+    const H = ['Rank', 'Athlete', 'R1/km done', 'R2/km not done', 'Wagers', 'Total:', 'Paid', 'Balance', 'Paid by'];
+    const draw = () => { const q = $('y-pq').value.trim().toLowerCase(), list = pay.filter(p => !q || p[2].toLowerCase().includes(q) || p[9].toLowerCase().includes(q));
       $('y-pcnt').textContent = q ? `${list.length} of ${pay.length}` : '';
-      $('y-pay').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, 'Name'), el('th', {}, 'Paid'), el('th', {}, 'Km'), el('th', {}, 'Wagers'))),
-        el('tbody', {}, list.map(p => el('tr', {}, el('td', { class: 'name' }, other(p) ? p[1] : rn(p[1])), el('td', { class: 'tot' }, fR(p[3])), el('td', {}, kmOf.get(p[1]) ? fKm(kmOf.get(p[1])) : '–'), el('td', {}, p[2] ? fR(p[2]) : '–'))))); };
+      $('y-pay').replaceChildren(el('thead', {}, el('tr', {}, H.map((h, i) => el('th', { class: i === 1 || i === 8 ? 'l' : '' }, h)))),
+        el('tbody', {}, list.map(p => el('tr', {}, el('td', {}, p[1]), el('td', { class: 'name' }, other(p) ? p[2] : rn(p[2])), [3, 4, 5, 6, 7, 8].map(k => el('td', k === 7 ? { style: 'font-weight:600' } : {}, p[k] || '–')), el('td', { class: 'l' }, other(p) ? p[9] : rn(p[9])))))); };
     $('y-pq').oninput = draw; $('y-pq').value = ''; draw();
   }
   histChart('y-hist');
@@ -1566,17 +1566,18 @@ const tsort = new WeakMap();
 const cellVal = td => {
   const t = (td ? td.textContent : '').replace(/[  \s]/g, ' ').trim();
   if (!t || t === '–' || t === '·' || t === '-') return null;
-  const m = t.replace(/,/g, '').match(/^[R€¥]?\s*(-?\d+(?:\.\d+)?)/);
-  return m ? +m[1] : t.toLowerCase();
+  const m = t.replace(/,/g, '').match(/^(-?)[R€¥]?\s*(-?\d+(?:\.\d+)?)/);
+  return m ? (m[1] ? -m[2] : +m[2]) : t.toLowerCase();
 };
 const r2t = td => td.textContent.replace(/[\u00a0\u202f\s]+/g, ' ').trim().toLowerCase();
 function sortRows(tbl) {
   const st = tsort.get(tbl), tb = tbl.tBodies[0]; if (!st || !tb) return;
   const rows = [...tb.rows]; if (rows.some(r => r.cells.length === 1 && r.cells[0].colSpan > 1)) return;
   let v = rows.map(r => [r, cellVal(r.cells[st.i])]);
-  if (v.some(x => typeof x[1] === 'string')) v = v.map(x => [x[0], x[1] === null ? null : r2t(x[0].cells[st.i])]);   // mixed column: sort as text
+  const num = v.filter(x => typeof x[1] === 'number').length, txt = v.filter(x => typeof x[1] === 'string').length;
+  if (txt && num < txt) v = v.map(x => [x[0], x[1] === null ? null : r2t(x[0].cells[st.i])]);   // mostly text: sort as text; mostly numbers: numbers in order, then words like ND
   v.sort((x, y) => { const a = x[1], b = y[1]; if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
-    return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b))) * st.dir; });
+    return (typeof a === 'number' && typeof b === 'number' ? a - b : typeof a === 'number' ? -st.dir : typeof b === 'number' ? st.dir : String(a).localeCompare(String(b))) * st.dir; });
   tb.append(...v.map(x => x[0]));
   [...tbl.tHead.rows[0].cells].forEach((th, i) => th.setAttribute('aria-sort', i === st.i ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
 }

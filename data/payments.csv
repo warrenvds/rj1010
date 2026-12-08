@@ -1,101 +1,101 @@
-year,athlete,wagers,paid
-2025,Diego Fernandez,2500,5000
-2025,Janet Van Schoor,500,1500
-2025,Bradley Bowes,0,200
-2025,Warren van der Struys,1000,1152
-2025,Mike Voudouris,0,150
-2025,Carlos Morais,2602,5000
-2025,Armand Geldenhuys,0,150
-2025,Thomas Briggs,0,500
-2025,Kent Raines,268,1000
-2025,Grace Leech,0,1000
-2025,Kobus Engelbrecht,0,500
-2025,Ezio Nichele,0,0
-2025,Craig Bannon,0,500
-2025,Megan Whelan,0,114
-2025,Kieren Jacobsen,2455,2845
-2025,Tarren Meyer,0,300
-2025,Sabrina Riccardi,0,250
-2025,Sean Deeley,0,0
-2025,Jessica Hamuy Blanco,1190,1295
-2025,Alberto Riccardi,1000,1500
-2025,Greg King,10514,22510
-2025,Mike Freire,0,500
-2025,Kyle McWilliam,800,0
-2025,Diego Hamuy Blanco,0,105
-2025,Karen Worsley,0,0
-2025,Wesley Trevor Lewis,0,100
-2025,Bill Coop,100,402
-2025,Dean Oelschig,0,1000
-2025,Brian Curtis,0,1000
-2025,Gretchén Anker,0,0
-2025,Bianca Matulovich,1000,1200
-2025,Quentin Leech,0,1000
-2025,Nastassja Riccardi,0,250
-2025,Helen Coop,0,300
-2025,Bianca Morais,0,975
-2025,Milton Segal,0,0
-2025,Barbara Voudouris,0,110
-2025,Neil Caldwell,470,1000
-2025,Jarrod Cole-Edwardes,0,0
-2025,Justin de Reuck,102,600
-2025,Paulo Pereira,0,500
-2025,Ceciele van der Struys,0,118
-2025,Nick Matulovich,5000,8800
-2025,Maria Ghisleni,0,0
-2025,Dave Mogotlane,0,0
-2025,Lene Lee Barrett,0,0
-2025,Mark Grace,0,0
-2025,Andrew Laver,0,500
-2025,Rainer Nowicki,0,1000
-2025,Jono Baiocchi,0,0
-2025,Avril Moolman,0,150
-2025,Andre Laubscher,0,1000
-2025,Nikita Fogolin,0,0
-2025,Tamsyn McWilliam,0,0
-2025,Finn Johnson,0,0
-2025,Tarryn Jacobsen,1000,1150
-2025,Bryce Moller,0,0
-2025,Mark Swanepoel,0,0
-2025,Fallon Luksich,0,500
-2025,Craig van der Westhuizen,0,1000
-2025,Julia Ebell,0,0
-2025,Gilbert de Villiers,0,0
-2025,Roxanne Harley,0,0
-2025,Gareth Neilson,0,500
-2025,Thabo Motaung,0,0
-2025,Lesley Deeley,0,0
-2025,Maria Pascalides,0,0
-2025,Nikita Nowicki,0,0
-2025,Sandra Voerman,0,0
-2025,Tristan Eley,0,170
-2025,Craig Swanepoel,0,250
-2025,Gareth Heyns,0,0
-2025,Nick Luksich,0,500
-2025,Claudia Freeman,30,500
-2025,Karien van Schoor,0,400
-2025,Christine Lew,0,200
-2025,Leanne Voerman,0,0
-2025,Dominic Kester,0,0
-2025,Marco Ghisleni,0,0
-2025,Greg Papadopulos,1000,2000
-2025,Kimberlee Brown,0,300
-2025,Brett van der Struys,1000,1183
-2025,Renn Hartmann,0,300
-2025,Megan Kim de Vroeg,1200,0
-2025,Jesse Quick,0,300
-2025,Kiandra Joannou,0,0
-2025,Roxzanne Morais,0,0
-2025,Alex van der Struys,0,194
-2025,Ryan Dantu,0,0
-2025,Sam Ghisleni,0,0
-2025,Qedani Dorothy Mahlangu,0,0
-2025,Vince Dalais,1758,0
-2025,Rui Morais,4023,0
-2025,Natalia Gomes,121,500
-2025,Jared Watson,2000,3000
-2025,Ilana Perel,30,500
-2025,Craig Campbell,1000,1000
-2025,Laura Morais,0,500
-2025,Jevon Brown,0,500
-2025,Others (unlinked donations),0,13930
+year,rank,athlete,r1,r2,wagers,total,paid,balance,paid_by
+2025,1,Diego Fernandez,R222,ND,"R2,500","R2,722","R5,000","-R2,278",Diego Fernandez
+2025,2,Janet Van Schoor,R166,ND,R500,R666,"R1,500",-R834,Janet Van Schoor
+2025,3,Bradley Bowes,R157,ND,R0,R157,R200,-R43,Bradley Bowes
+2025,4,Warren van der Struys,R152,ND,"R1,000","R1,152","R1,152",R0,Warren van der Struys
+2025,5,Mike Voudouris,R128,ND,R0,R128,R150,-R22,Mike Voudouris
+2025,6,Carlos Morais,R127,ND,"R2,602","R2,729","R5,000","-R2,271",Carlos Morais
+2025,7,Armand Geldenhuys,R124,ND,R0,R124,R150,-R26,Armand Geldenhuys
+2025,8,Thomas Briggs,R121,ND,R0,R121,R500,-R379,Thomas Briggs
+2025,9,Kent Raines,R120,ND,R268,R387,"R1,000",-R613,Kent Raines
+2025,10,Grace Leech,R119,ND,R0,R119,"R1,000",-R881,Grace Leech
+2025,11,Kobus Engelbrecht,R118,ND,R0,R118,R500,-R382,Kobus Engelbrecht
+2025,12,Ezio Nichele,R117,ND,R0,R117,,R117,Ezio Nichele
+2025,13,Craig Bannon,R117,ND,R0,R117,R500,-R383,Craig Bannon
+2025,14,Megan Whelan,R114,ND,R0,R114,R114,R0,Megan Whelan
+2025,15,Kieren Jacobsen,R113,ND,"R2,455","R2,568","R2,845",-R277,Kieren Jacobsen
+2025,16,Tarren Meyer,R113,ND,R0,R113,R300,-R187,Tarren Meyer
+2025,17,Sabrina Riccardi,R110,ND,R0,R110,R250,-R140,Sabrina Riccardi
+2025,18,Sean Deeley,R108,ND,R0,R108,,R108,Sean Deeley
+2025,19,Jessica Hamuy Blanco,R106,ND,"R1,190","R1,296","R1,295",R1,Jessica Hamuy Blanco
+2025,20,Alberto Riccardi,R105,ND,"R1,000","R1,105","R1,500",-R395,Alberto Riccardi
+2025,21,Greg King,R105,ND,"R10,514","R10,619","R22,510","-R11,891",Greg King
+2025,22,Mike Freire,R104,ND,R0,R104,R500,-R396,Mike Freire
+2025,23,Kyle McWilliam,R104,ND,R800,R904,,R904,Kyle McWilliam
+2025,24,Diego Hamuy Blanco,R103,ND,R0,R103,R105,-R2,Diego Hamuy Blanco
+2025,25,Karen Worsley,R103,ND,R0,R103,,R103,Karen Worsley
+2025,26,Wesley Trevor Lewis,R102,ND,R0,R102,R100,R2,Wesley Trevor Lewis
+2025,27,Bill Coop,R102,ND,R100,R202,R402,-R200,Bill Coop
+2025,28,Dean Oelschig,R102,ND,R0,R102,"R1,000",-R898,Dean Oelschig
+2025,29,Brian Curtis,R102,ND,R0,R102,"R1,000",-R898,Brian Curtis
+2025,31,Gretchén Anker,R101,ND,R0,R101,,R101,Gretchén Anker
+2025,30,Bianca Matulovich,R101,ND,"R1,000","R1,101","R1,200",-R99,Bianca Matulovich
+2025,32,Quentin Leech,R101,ND,R0,R101,"R1,000",-R899,Quentin Leech
+2025,33,Nastassja Riccardi,R100,ND,R0,R100,R250,-R150,Nastassja Riccardi
+2025,34,Helen Coop,R100,ND,R0,R100,R300,-R200,Helen Coop
+2025,34,Bianca Morais,R100,ND,R0,R100,R975,-R875,Bianca Morais
+2025,36,Milton Segal,R93,R14,R0,R107,,R107,Milton Segal
+2025,37,Barbara Voudouris,R89,R21,R0,R111,R110,R1,Barbara Voudouris
+2025,38,Neil Caldwell,R88,R24,R470,R582,"R1,000",-R418,Neil Caldwell
+2025,39,Jarrod Cole-Edwardes,R87,R25,R0,R113,,R113,Jarrod Cole-Edwardes
+2025,40,Justin de Reuck,R85,R29,R102,R217,R600,-R383,Justin de Reuck
+2025,41,Paulo Pereira,R82,R36,R0,R118,R500,-R382,Paulo Pereira
+2025,42,Ceciele van der Struys,R82,R36,R0,R118,R118,R0,Ceciele van der Struys
+2025,43,Nick Matulovich,R80,R40,"R5,000","R5,120","R8,800","-R3,680",Nick Matulovich
+2025,44,Maria Ghisleni,R79,R41,R0,R121,,R121,Maria Ghisleni
+2025,45,Dave Mogotlane,R77,R45,R0,R123,,R123,Dave Mogotlane
+2025,46,Lene Lee Barrett,R75,R50,R0,R125,,R125,Lene Lee Barrett
+2025,47,Mark Grace,R72,R55,R0,R128,,R128,Mark Grace
+2025,48,Andrew Laver,R72,R57,R0,R128,R500,-R372,Andrew Laver
+2025,49,Rainer Nowicki,R71,R59,R0,R129,"R1,000",-R871,Rainer Nowicki
+2025,50,Jono Baiocchi,R67,R66,R0,R133,,R133,Jono Baiocchi
+2025,51,Avril Moolman,R63,R75,R0,R137,R150,-R13,Avril Moolman
+2025,52,Andre Laubscher,R63,R75,R0,R137,"R1,000",-R863,Andre Laubscher
+2025,53,Nikita Fogolin,R60,R80,R0,R140,,R140,Nikita Fogolin
+2025,54,Tamsyn McWilliam,R56,R89,R0,R144,,R144,Tamsyn McWilliam
+2025,55,Finn Johnson,R54,R93,R0,R146,,R146,Finn Johnson
+2025,56,Tarryn Jacobsen,R53,R95,"R1,000","R1,147","R1,150",-R3,Tarryn Jacobsen
+2025,57,Bryce Moller,R51,R99,R0,R149,,R149,Bryce Moller
+2025,58,Mark Swanepoel,R50,R100,R0,R150,,R150,Mark Swanepoel
+2025,59,Fallon Luksich,R48,R103,R0,R152,R500,-R348,Fallon Luksich
+2025,60,Craig van der Westhuizen,R48,R104,R0,R152,"R1,000",-R848,Craig van der Westhuizen
+2025,61,Julia Ebell,R45,R110,R0,R155,,R155,Julia Ebell
+2025,62,Gilbert de Villiers,R39,R121,R0,R161,,R161,Gilbert de Villiers
+2025,63,Roxanne Harley,R39,R123,R0,R161,,R161,Roxanne Harley
+2025,64,Gareth Neilson,R37,R125,R0,R163,R500,-R337,Gareth Neilson
+2025,65,Thabo Motaung,R36,R127,R0,R164,,R164,Thabo Motaung
+2025,66,Lesley Deeley,R35,R130,R0,R165,,R165,Lesley Deeley
+2025,67,Maria Pascalides,R35,R131,R0,R165,,R165,Maria Pascalides
+2025,68,Nikita Nowicki,R33,R133,R0,R167,,R167,Nikita Nowicki
+2025,69,Sandra Voerman,R32,R136,R0,R168,,R168,Sandra Voerman
+2025,70,Tristan Eley,R31,R139,R0,R169,R170,-R1,Tristan Eley
+2025,71,Craig Swanepoel,R28,R145,R0,R172,R250,-R78,Craig Swanepoel
+2025,72,Gareth Heyns,R27,R146,R0,R173,,R173,Gareth Heyns
+2025,73,Nick Luksich,R27,R146,R0,R173,R500,-R327,Nick Luksich
+2025,74,Claudia Freeman,R26,R148,R30,R204,R500,-R296,Claudia Freeman
+2025,75,Karien van Schoor,R25,R149,R0,R175,R400,-R225,Karien van Schoor
+2025,76,Christine Lew,R24,R152,R0,R176,R200,-R24,Christine Lew
+2025,77,Leanne Voerman,R22,R156,R0,R178,,R178,Leanne Voerman
+2025,78,Dominic Kester,R21,R158,R0,R179,,R179,Dominic Kester
+2025,79,Marco Ghisleni,R19,R161,R0,R181,,R181,Marco Ghisleni
+2025,80,Greg Papadopulos,R19,R162,"R1,000","R1,181","R2,000",-R819,Greg Papadopulos
+2025,81,Kimberlee Brown,R18,R164,R0,R182,R300,-R118,Kimberlee Brown
+2025,82,Brett van der Struys,R17,R165,"R1,000","R1,183","R1,183",R0,Brett van der Struys
+2025,83,Renn Hartmann,R15,R171,R0,R185,R300,-R115,Renn Hartmann
+2025,84,Megan Kim de Vroeg,R9,R182,"R1,200","R1,391",,"R1,391",Megan Kim de Vroeg
+2025,85,Jesse Quick,R9,R182,R0,R191,R300,-R109,Jesse Quick
+2025,86,Kiandra Joannou,R9,R182,R0,R191,,R191,Kiandra Joannou
+2025,87,Roxzanne Morais,R7,R187,R0,R193,,R193,Roxzanne Morais
+2025,88,Alex van der Struys,R6,R187,R0,R194,R194,R0,Alex van der Struys
+2025,89,Ryan Dantu,R6,R188,R0,R194,,R194,Ryan Dantu
+2025,90,Sam Ghisleni,R4,R193,R0,R196,,R196,Sam Ghisleni
+2025,91,Qedani Dorothy Mahlangu,R2,R196,R0,R198,,R198,Qedani Dorothy Mahlangu
+2025,ND,Vince Dalais,R0,R0,"R1,758","R1,758",,"R1,758",Vince Dalais
+2025,ND,Rui Morais,R0,R0,"R4,023","R4,023",,"R4,023",Rui Morais
+2025,ND,Natalia Gomes,R0,R0,R121,R121,R500,-R379,Natalia Gomes
+2025,ND,Jared Watson,R0,R0,"R2,000","R2,000","R3,000","-R1,000",Jared Watson
+2025,ND,Ilana Perel,R0,R0,R30,R30,R500,-R470,Ilana Perel
+2025,ND,Craig Campbell,R0,R0,"R1,000","R1,000","R1,000",R0,Craig Campbell
+2025,ND,Laura Morais,R0,R0,R0,R0,R500,-R500,Laura Morais
+2025,ND,Jevon Brown,R0,R0,R0,R0,R500,-R500,Jevon Brown
+2025,ND,Others,R0,R0,R0,R0,"R13,930","-R13,930",Others

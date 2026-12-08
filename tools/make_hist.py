@@ -7,7 +7,7 @@ H = {
   'runs': [[int(r['year']), r['athlete'], int(r['day']), round(float(r['km']), 2)] for r in R('runs.csv')],
   'awards': [{k: (int(v) if k == 'year' else v) for k, v in a.items()} for a in R('awards.csv')],
   'wagers': [{'year': int(w['year']), 'no': w['no'], 'wager': w['wager'], 'payer': w['payer'], 'amount': float(w['amount']) if w['amount'] else None} for w in R('wagers.csv')],
-  'payments': [[int(p['year']), p['athlete'], float(p['wagers'] or 0), float(p['paid'] or 0)] for p in R('payments.csv')],
+  'payments': [[int(p['year']), p['rank'], p['athlete'], p['r1'], p['r2'], p['wagers'], p['total'], p['paid'], p['balance'], p['paid_by']] for p in R('payments.csv')],   # kept as written in the year's sheet
   'pets': [a['athlete'] for a in R('athletes.csv') if a['is_pet'] == 'yes'],
 }
 json.dump(H, open('tools/hist.json', 'w'), separators=(',', ':'), ensure_ascii=False)
