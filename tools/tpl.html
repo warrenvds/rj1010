@@ -1479,7 +1479,7 @@ function drawPast() {
   if (pay.length) {
     const kmOf = d3.rollup(HIST.runs.filter(r => r[0] === y), v => d3.sum(v, r => r[3]), r => r[1]);
     const ppl = pay.filter(p => !other(p)), oth = d3.sum(pay.filter(other), p => p[3]);
-    $('y-pay-note').textContent = `${fInt(ppl.filter(p => p[3] > 0).length)} people paid ${fR(d3.sum(pay, p => p[3]))} in ${y}${oth ? `, plus ${fR(oth)} in donations not linked to a runner` : ''}. Paid is what each person actually gave: R1 per km, R2 per km short of 100, their wagers, and any extra they chose to add.`;
+    $('y-pay-note').textContent = `${fInt(ppl.filter(p => p[3] > 0).length)} people paid ${fR(d3.sum(ppl, p => p[3]))} in ${y}${oth ? `, plus ${fR(oth)} in donations not linked to a runner, for ${fR(d3.sum(pay, p => p[3]))} in all` : ''}. Paid is what each person actually gave: R1 per km, R2 per km short of 100, their wagers, and any extra they chose to add.`;
     const draw = () => { const q = $('y-pq').value.trim().toLowerCase(), list = pay.filter(p => !q || p[1].toLowerCase().includes(q)).sort((a, b) => other(a) - other(b) || b[3] - a[3]);
       $('y-pcnt').textContent = q ? `${list.length} of ${pay.length}` : '';
       $('y-pay').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, 'Name'), el('th', {}, 'Paid'), el('th', {}, 'Km'), el('th', {}, 'Wagers'))),
