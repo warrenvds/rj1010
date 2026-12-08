@@ -164,7 +164,7 @@ try:
             if hid: report.append(f"  hidden activities seen but unreadable ({len(hid)}): " + ', '.join(f"{n} {int(float(c))}" for n, c in hid))
 except Exception as e: report.append(f"  Profile Coverage tab not read ({e})")
 # hand-kept side files
-RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_km_over_total', 'per_day_run', 'per_hosted', 'if_total', 'crew_rank', 'per_finisher', 'if_club_total', 'if_record', 'per_turnout', 'per_streak'}
+RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_km_over_total', 'per_day_run', 'per_hosted', 'if_total', 'crew_rank', 'per_finisher', 'if_club_total', 'if_record', 'per_turnout', 'per_streak', 'per_day_km_over', 'per_overtake', 'if_all_days'}
 def wager_row(r, i):
     """One wager. rule says how the page works it out (see README); who = names split by ';' (Name:1-3 limits to days 1 to 3)."""
     rule = (r.get('rule') or 'fixed').strip().lower()

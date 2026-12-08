@@ -407,6 +407,12 @@ footer b { color: var(--gold); }
       <p class="note" id="y-wagers-note"></p>
       <div class="scroll"><table id="y-wagers"></table></div>
     </div>
+    <div id="y-pay-wrap">
+      <h2>Who paid what</h2>
+      <p class="note" id="y-pay-note"></p>
+      <div class="tbar"><input type="search" id="y-pq" placeholder="Find a name" aria-label="Find a name"><span class="cnt" id="y-pcnt"></span></div>
+      <div class="scroll"><table id="y-pay"></table></div>
+    </div>
     </div>
     <div class="card"><h3>Funds raised each year</h3><p class="note">Tap a bar for the km and people behind it.</p><div class="chart" id="y-hist"></div></div>
     <div hidden><table id="y-alltime"></table></div>
@@ -637,6 +643,20 @@ function wagerCalc(w, N, S, OFF) {
     const f = S.filter(r => N && r.run === N && !ex.has(r.a)).length, n = w.count ? Math.min(f, w.count) : f;
     return out(done ? rate * n * fx : 0, `${f} runner${f === 1 ? '' : 's'} ${done ? 'logged all 10 days' : `haven't missed a day after Day ${N}`}${w.count ? ` (up to ${w.count})` : ''}${done ? '' : `. Worth ${fR(rate * n * fx)} if they keep going`}`, done ? (n ? 'won' : 'lost') : 'pending');
   }
+  if (rule === 'per_day_km_over') {   // rate per club km above `over` on day `day`
+    const d = +w.day, km = d <= N ? d3.sum(ALL, x => x[1] === d ? x[2] : 0) : 0, extra = Math.max(0, km - w.over);
+    return out(rate * extra * fx, d <= N ? `Day ${d}: ${fKm(km)} km, ${extra ? fKm(extra) + ' km over ' + fInt(w.over) : 'short of ' + fInt(w.over)}` : `Day ${d}: club km over ${fInt(w.over)}, R${rate} each`, d <= N ? (extra ? 'won' : 'lost') : 'pending');
+  }
+  if (rule === 'per_overtake') {   // rate per person in who[1..] who finishes ahead of who[0]
+    const [[t], ...rest] = who, kt = OFF[t] || 0, ahead = rest.filter(([a]) => (OFF[a] || 0) > kt);
+    const calc = `${fname(t)} ${fKm(kt)} km; ` + rest.map(([a]) => `${fname(a)} ${fKm(OFF[a] || 0)}`).join(', ') + (done ? '' : '. Settled after Day 10');
+    return out(done ? rate * ahead.length * fx : 0, calc, done ? (ahead.length ? 'won' : 'lost') : 'pending');
+  }
+  if (rule === 'if_all_days') {   // amount if each person logs something on every day of their range
+    const ok = who.every(e => d3.range(e[1], e[2] + 1).every(d => d <= N && dayKm(e[0], d) > 0)), last = d3.max(who, e => e[2]);
+    const calc = who.map(e => `${fname(e[0])}: ` + d3.range(e[1], e[2] + 1).map(d => `Day ${d} ${d > N ? 'to come' : dayKm(e[0], d) > 0 ? fKm(dayKm(e[0], d)) + ' km' : 'nothing logged'}`).join(', ')).join('; ');
+    return out(ok ? w.amount * fx : 0, calc, ok ? 'won' : N >= last ? 'lost' : 'pending');
+  }
   if (rule === 'crew_rank') {   // amount if crew `who` finishes in the top `count` crews; optional bonus `rate` if it averages more than `over` km per runner
     const C = crews(S), cn = who.length ? who[0][0] : '', r = C.find(x => x.c.toLowerCase() === cn.toLowerCase());
     const place = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
@@ -647,7 +667,7 @@ function wagerCalc(w, N, S, OFF) {
     return out(zar, calc + (done ? '' : '. Settled after Day 10'), done ? (zar ? 'won' : 'lost') : 'pending');
   }
   if (rule === 'if_total') {   // amount if the names in who reach `over` km between them
-    const per = who.map(([a]) => [a, OFF[a] || 0]), n = d3.sum(per, p => p[1]), top = w.km && n >= w.km, met = top || n >= w.over;   // optional higher tier: km column = threshold, count = amount (replaces the base amount)
+    const ranged = e => e[1] > 1 || e[2] < 10, per = who.map(e => [e[0], ranged(e) ? d3.sum(days(e), d => dayKm(e[0], d)) : OFF[e[0]] || 0]), n = d3.sum(per, p => p[1]), top = w.km && n >= w.km, met = top || n >= w.over;   // optional higher tier: km column = threshold, count = amount (replaces the base amount)
     const amt = top ? w.count : w.amount, tier = w.km ? ` (${fR(w.count)} instead at ${fKm(w.km)} km)` : '';
     return out(met ? amt * fx : 0, `${per.map(([a, k]) => `${fname(a)} ${fKm(k)}`).join(' + ')} = ${fKm(n)} ${w.over % 1 ? 'of over ' + fInt(Math.floor(w.over)) : 'of ' + fKm(w.over)} km${tier}`, met ? 'won' : done ? 'lost' : 'pending');
   }
@@ -714,7 +734,7 @@ const STATE = { pending: 'open', won: 'won', lost: 'lost' };
 function wagerTable(id, book, opts = {}) {
   $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), el('th', {}, 'Amount'), el('th', { class: 'l wopt' }, 'Paid by'))),
     el('tbody', {}, book.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager, STATE[w.state] ? el('span', { class: 'pill wst-' + w.state }, STATE[w.state]) : null, opts.calc !== false && w.calc ? el('div', { class: 'calc' }, w.calc) : null, el('div', { class: 'calc wmob' }, 'Paid by ', rn(w.payer))),
-      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && w.pot ? fR(w.pot) + '?' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? (w.amount || (w.count || (w.who || []).length) ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : fR(w.rate * (w.fx || 1)) + ' each?') : '–') : w.state === 'lost' ? 'R0' : fR(w.zar)),
+      el('td', { class: 'tot' }, opts.amount === false ? '' : w.state === 'pending' && w.pot ? fR(w.pot) + '?' : w.state === 'pending' && !w.zar ? (w.rule && w.rule.startsWith('if_') ? (w.amount || (w.count || (w.who || []).length) ? fR((w.amount || (w.rate || 0) * (w.count || (w.who || []).length)) * (w.fx || 1)) + '?' : [fR(w.rate * (w.fx || 1)) + '?', el('div', { class: 'cnt' }, 'each')]) : '–') : w.state === 'lost' ? 'R0' : fR(w.zar)),
       el('td', { class: 'l wopt' }, rn(w.payer))))));
 }
 function statStrip(box, t) {
@@ -1452,6 +1472,19 @@ function drawPast() {
     $('y-wagers-note').textContent = hasAmt ? `${wg.length} wagers worth ${fR(d3.sum(wg, w => w.amount || 0))}, on top of R1 per km run and R2 per km short of 100.` : `${wg.length} wagers. Only the wording survives for this year, not what each came to.`;
     $('y-wagers').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, '#'), el('th', { class: 'l' }, 'Wager'), hasAmt ? el('th', {}, 'Amount') : null, el('th', { class: 'l' }, 'Paid by'))),
       el('tbody', {}, wg.map(w => el('tr', {}, el('td', { class: 'l' }, String(w.no)), el('td', { class: 'l wrapcell' }, w.wager), hasAmt ? el('td', { class: 'tot' }, w.amount == null ? '' : fR(w.amount)) : null, el('td', { class: 'l' }, rn(w.payer))))));
+  }
+  // who paid what (years where the payment record survives)
+  const pay = (HIST.payments || []).filter(p => p[0] === y), other = p => /^others/i.test(p[1]);
+  $('y-pay-wrap').hidden = !pay.length;
+  if (pay.length) {
+    const kmOf = d3.rollup(HIST.runs.filter(r => r[0] === y), v => d3.sum(v, r => r[3]), r => r[1]);
+    const ppl = pay.filter(p => !other(p)), oth = d3.sum(pay.filter(other), p => p[3]);
+    $('y-pay-note').textContent = `${fInt(ppl.filter(p => p[3] > 0).length)} people paid ${fR(d3.sum(pay, p => p[3]))} in ${y}${oth ? `, plus ${fR(oth)} in donations not linked to a runner` : ''}. Paid is what each person actually gave: R1 per km, R2 per km short of 100, their wagers, and any extra they chose to add.`;
+    const draw = () => { const q = $('y-pq').value.trim().toLowerCase(), list = pay.filter(p => !q || p[1].toLowerCase().includes(q)).sort((a, b) => other(a) - other(b) || b[3] - a[3]);
+      $('y-pcnt').textContent = q ? `${list.length} of ${pay.length}` : '';
+      $('y-pay').replaceChildren(el('thead', {}, el('tr', {}, el('th', { class: 'l' }, 'Name'), el('th', {}, 'Paid'), el('th', {}, 'Km'), el('th', {}, 'Wagers'))),
+        el('tbody', {}, list.map(p => el('tr', {}, el('td', { class: 'name' }, other(p) ? p[1] : rn(p[1])), el('td', { class: 'tot' }, fR(p[3])), el('td', {}, kmOf.get(p[1]) ? fKm(kmOf.get(p[1])) : '–'), el('td', {}, p[2] ? fR(p[2]) : '–'))))); };
+    $('y-pq').oninput = draw; $('y-pq').value = ''; draw();
   }
   histChart('y-hist');
   const at = allTime(standings(LATEST)).slice(0, 25);

@@ -9,7 +9,7 @@ const issues = [], note = (...a) => issues.push(a.join(' '));
   for (const [label, opt] of [['phone', { ...devices['iPhone 13'] }], ['desk', { viewport: { width: 1280, height: 900 } }]]) {
     const p = await (await b.newContext(opt)).newPage();
     p.on('pageerror', e => note(label, 'JS error', e.message));
-    const views = ['#current', '#days', '#awards', '#hosts', '#money', '#past', '#past-all', '#past-2024', '#past-2019'];
+    const views = ['#current', '#days', '#awards', '#hosts', '#money', '#past', '#past-all', '#past-2025', '#past-2024', '#past-2019'];
     for (const v of views) {
       await p.goto('file://' + OUT + 'p.html' + v); await p.waitForTimeout(400);
       const ids = await p.$$eval('table', ts => ts.map((t, i) => { t.dataset.tid = i; return t.offsetParent && t.tBodies[0] && t.tBodies[0].rows.length > 1 ? i : null; }).filter(x => x !== null));
