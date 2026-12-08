@@ -614,6 +614,15 @@ function wagerCalc(w, N, S, OFF) {
     if (!N) return out(0, w.note || 'Counted from the hosted-run attendance lists', 'pending');
     return gate(rate * hit.length * fx, `${fM(rate, c)} × ${hit.length} hosted run${hit.length === 1 ? '' : 's'}${hit.length ? ' (Day ' + hit.join(', ') + ')' : ''}${done ? '' : ' so far'}`);
   }
+  if (rule === 'crew_rank') {   // amount if crew `who` finishes in the top `count` crews; optional bonus `rate` if it averages more than `over` km per runner
+    const C = crews(S), cn = who.length ? who[0][0] : '', r = C.find(x => x.c.toLowerCase() === cn.toLowerCase());
+    const place = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
+    if (!r) return out(0, `${cn} isn't on the crew table yet`, done ? 'lost' : 'pending');
+    const inPlace = r.rank <= w.count, bonus = w.rate && r.avg > w.over;
+    const zar = done ? ((inPlace ? w.amount : 0) + (bonus ? w.rate : 0)) * fx : 0;
+    const calc = `Currently ${place(r.rank)} of ${C.length} crews at ${fKm(r.avg)} km per runner (needs ${w.count === 1 ? '1st' : 'top ' + w.count}${w.rate ? `; +${fR(w.rate)} above ${w.over} km per runner` : ''})`;
+    return out(zar, calc + (done ? '' : '. Settled after Day 10'), done ? (zar ? 'won' : 'lost') : 'pending');
+  }
   if (rule === 'if_total') {   // amount if the names in who reach `over` km between them
     const per = who.map(([a]) => [a, OFF[a] || 0]), n = d3.sum(per, p => p[1]), top = w.km && n >= w.km, met = top || n >= w.over;   // optional higher tier: km column = threshold, count = amount (replaces the base amount)
     const amt = top ? w.count : w.amount, tier = w.km ? ` (${fR(w.count)} instead at ${fKm(w.km)} km)` : '';

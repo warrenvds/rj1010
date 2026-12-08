@@ -164,7 +164,7 @@ try:
             if hid: report.append(f"  hidden activities seen but unreadable ({len(hid)}): " + ', '.join(f"{n} {int(float(c))}" for n, c in hid))
 except Exception as e: report.append(f"  Profile Coverage tab not read ({e})")
 # hand-kept side files
-RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_km_over_total', 'per_day_run', 'per_hosted', 'if_total'}
+RULES = {'fixed', 'per_km', 'per_count', 'per_attendee', 'per_new_finisher', 'if_100', 'if_ahead_alltime', 'if_yes', 'per_day_beat', 'per_km_over', 'per_km_over_total', 'per_day_run', 'per_hosted', 'if_total', 'crew_rank'}
 def wager_row(r, i):
     """One wager. rule says how the page works it out (see README); who = names split by ';' (Name:1-3 limits to days 1 to 3)."""
     rule = (r.get('rule') or 'fixed').strip().lower()
@@ -276,7 +276,7 @@ if os.path.exists(pp):
             D['partners'].append(dict(r, day=int(r['day']), joins_rj=(r.get('joins_rj') or '').lower() == 'yes'))
 for w in D['wagers']:
     check(w['payer'], 'wager payer')
-    for n, *_ in w.get('who', []): check(n, f"wager {w['no']}")
+    for n, *_ in ([] if w['rule'] == 'crew_rank' else w.get('who', [])): check(n, f"wager {w['no']}")   # crew_rank names a crew, not a runner
 for n in D.get('payments', {}): check(n, 'payment')
 for n in D.get('crews', {}): check(n, 'crew')
 for n, v in D.get('extras', {}).items():
