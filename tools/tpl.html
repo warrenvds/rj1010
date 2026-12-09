@@ -319,9 +319,9 @@ footer b { color: var(--gold); }
     </div>
     <div class="awards" id="a-classic"></div>
     <div class="card"><h3>Past champions</h3><p class="note">Most km each year.</p><div class="scroll"><table id="a-champs"></table></div></div>
-    <div>
+    <div id="a-soon-wrap">
       <h2>Still to come</h2>
-      <p class="note">Awards still waiting on data (like the hosts’ attendance lists) or picked by the committee.</p>
+      <p class="note">Awards still waiting on data (like the hosts’ attendance lists).</p>
       <div class="awards" id="a-soon"></div>
     </div>
     <div>
@@ -961,8 +961,8 @@ function drawAwards(N, S, T) {
     hasElev ? null : award('The Flattie', null, null, 'Flattest running, lowest average gradient.', 'soon'),
     stops.length ? null : award('The Coffee Stop', null, null, 'Most time standing still mid-run, from elapsed minus moving time.', 'soon'),
     mill.length ? null : award('The Hamster', null, null, 'Most km on a treadmill.', 'soon'),
-    groupies ? null : award('The Groupies', null, null, 'Most hosted runs attended, from the hosts’ attendance lists.', 'soon'),
-    award('Committee’s choice', null, null, 'The Mampara, The Flamboyant and friends, announced on Day 10.', 'soon')].filter(Boolean));
+    groupies ? null : award('The Groupies', null, null, 'Most hosted runs attended, from the hosts’ attendance lists.', 'soon')].filter(Boolean));
+  $('a-soon-wrap').hidden = !$('a-soon').children.length;
 
   // midway
   const mid = $('a-mid'); mid.replaceChildren();
