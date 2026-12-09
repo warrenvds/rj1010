@@ -67,6 +67,7 @@ h3 { font-size: 17px; font-weight: 600; margin: 0; }
 .stat .n { font-family: "Saira Condensed", "Arial Narrow", sans-serif; font-weight: 800; font-size: 40px; line-height: 1; }
 .stat .l { font-size: 14px; color: var(--muted); }
 .stat .s { font-size: 13px; }
+table.fam { width: 100%; } table.fam th, table.fam td { white-space: normal; padding-left: 6px; padding-right: 6px; } table.fam .rn { text-align: left; } table.fam th { font-size: 13px; }
 #paydlg { max-width: 460px; } .amts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; } .amts button { font: inherit; font-weight: 600; padding: 10px 14px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; min-width: 84px; }
 .amts button[aria-pressed="true"] { background: var(--gold); color: #000; border-color: var(--gold); } .amts small { display: block; font-weight: 400; font-size: 12px; }
 .payother { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; } .payother input { font: inherit; width: 120px; padding: 8px; }
@@ -583,8 +584,8 @@ function ledger(N) {
   const get = a => rows.get(a) || (rows.set(a, { a, km: 0, r1: 0, r2: 0, wag: 0, due: 0, paid: 0 }), rows.get(a));
   for (const [a, k] of Object.entries(OFF)) {
     const o = billTo(a);
-    if (o) { const r = get(o); r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0; (r.fam = r.fam || []).push([a, k]); continue; }   // kids and pets: their R1/km and R2 shortfall go on the parent's or owner's bill
-    const r = get(a); r.km = k; r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0;
+    if (o) { const r = get(o); r.r1 += Math.round(k); r.r2 += N === 10 ? Math.round(2 * Math.max(0, 100 - k)) : 0; (r.fam = r.fam || []).push([a, k]); continue; }   // kids and pets: their R1/km and R2 shortfall go on the parent's or owner's bill
+    const r = get(a); r.km = k; r.r1 += Math.round(k); r.r2 += N === 10 ? Math.round(2 * Math.max(0, 100 - k)) : 0;   // rounded per person, so a family bill's rows add up exactly
   }
   for (const w of wagerBook(N)) if (w.payer && w.zar) get(billTo(w.payer) || w.payer).wag += w.zar;
   for (const [a, v] of Object.entries(PAY)) get(billTo(a) || a).paid += v;
@@ -618,14 +619,19 @@ function payChoose(a, due) {
     el('p', { class: 'note' }, `Opens Yoco's secure payment page with the reference RJ1010-${a.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^\p{L}\p{N}]/gu, '')} filled in, so we can match your payment. Yoco takes a card fee of about 2.3% from what you pay, so EFT is best for bigger amounts.`)));
   set(due); $('pay-close').onclick = () => d.close(); d.showModal();
 }
-// one person's bill as if the challenge ended now: R2 per km short of 100 counted before Day 10 too (runner cards; equals ledger r2 from Day 10)
+// one bill as if the challenge ended now, person by person: R1 per km done, R2 per km short of 100 (counted before Day 10 too; equals ledger from Day 10), wagers
 function billNow(a) {
   if (DATA.preview) return null;
   const r = ledger(LATEST).find(x => x.a === a); if (!r) return null;
-  const OFF = officialKm(LATEST), gap = k => Math.max(0, 100 - k), own = a in OFF && !billTo(a);   // a kid's own km are on the parent's bill, but a pet can be on the kid's
-  const shortKm = (own ? gap(r.km) : 0) + d3.sum(r.fam || [], ([, k]) => gap(k));
-  const short = Math.round(2 * shortKm);
-  return { km: d3.sum([own ? r.km : 0, ...(r.fam || []).map(([, k]) => k)]), shortKm, done: r.r1, short, wag: r.wag, total: r.r1 + short + r.wag, paid: r.paid, fam: r.fam || [] };
+  const OFF = officialKm(LATEST), gap = k => Math.max(0, 100 - k), M = new Map();
+  const add = n => M.get(n) || (M.set(n, { a: n, km: null, wag: 0 }), M.get(n));
+  if (a in OFF && !billTo(a)) add(a).km = OFF[a]; else add(a);
+  for (const [n, k] of r.fam || []) add(n).km = k;
+  for (const w of wagerBook(LATEST)) if (w.zar && w.payer && (w.payer === a || billTo(w.payer) === a)) add(w.payer).wag += w.zar;
+  const rows = [...M.values()].map(x => { const has = x.km != null, r1 = has ? Math.round(x.km) : 0, sk = has ? gap(x.km) : 0, r2 = Math.round(2 * sk);
+    return Object.assign(x, { r1, shortKm: sk, r2, sub: r1 + r2 + x.wag }); });
+  const self = rows.find(x => x.a === a), deps = rows.filter(x => x.a !== a);
+  return { self, deps, total: d3.sum(rows, x => x.sub), paid: r.paid, fam: r.fam || [] };
 }
 
 // ---------- wagers: each row carries a rule, worked out live (data/<year>/wagers.csv) ----------
@@ -1307,20 +1313,28 @@ function openRunner(a) {
     parts.splice(1, 0, el('div', {}, el('h3', {}, 'Share your challenge'), out)); }
   { const B = billNow(a), o = billTo(a), fin = LATEST === 10;   // money row at the top of the card
     if (B && B.total > 0) {
-      const notes = [];
-      if (!fin) notes.push(`This amount changes daily until Day 10: it’s your bill if the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off the total (R2 less short, R1 more done).`);
-      if (B.fam.length) notes.push(`Includes ${listAnd(B.fam.map(([n]) => n.split(' ')[0] + '’s'))} km.`);
+      const S = B.self, D = B.deps, notes = [], first = n => n.split(' ')[0];
+      if (!fin) notes.push(`This amount changes daily until Day 10: it’s the bill if the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off (R2 less short, R1 more done).`);
       if (B.paid > 0) notes.push(`${fR(B.paid)} paid so far.`);
-      parts.unshift(el('div', { class: 'r-money' }, el('h3', {}, fin ? `${DATA.year} bill` : `${DATA.year} bill so far`), el('div', { class: 'stats' },
-        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.done)), el('div', { class: 'l' }, `from ${fKm(B.km)} km done`)),
-        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.short)), el('div', { class: 'l' }, B.short ? `R2 × ${fKm(B.shortKm)} km short of 100` : '100 km reached')),
-        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.wag)), el('div', { class: 'l' }, 'wagers')),
-        (() => { const due = Math.round((B.total - B.paid) * 100) / 100, kids = [el('div', { class: 'n' }, fR(B.total)), el('div', { class: 'l' }, fin ? 'total' : 'total so far')];
-          if (due <= 0) return el('div', { class: 'stat' }, ...kids, el('div', { class: 's' }, 'Paid, thank you'));
-          if (!PAYON()) return el('div', { class: 'stat' }, ...kids, el('div', { class: 's' }, 'Paying opens when results are final (Sat 12 Dec)'));
-          const b = el('button', { type: 'button', class: 'btn', style: 'background: var(--gold); color: #000' }, `Pay ${fR(due)}`); b.onclick = () => payChoose(a, due);
-          return el('div', { class: 'stat pay' }, ...kids, b); })()),
-        notes.length ? el('p', { class: 'note' }, notes.join(' ')) : null));
+      const due = Math.round((B.total - B.paid) * 100) / 100;
+      const payBit = () => due <= 0 ? el('div', { class: 's' }, 'Paid, thank you') : !PAYON() ? el('div', { class: 's' }, 'Paying opens when results are final (Sat 12 Dec)')
+        : (() => { const b = el('button', { type: 'button', class: 'btn', style: 'background: var(--gold); color: #000' }, `Pay ${fR(due)}`); b.onclick = () => payChoose(a, due); return b; })();
+      const tile = (n, l) => el('div', { class: 'stat' }, el('div', { class: 'n' }, n), el('div', { class: 'l' }, l));
+      const mine = [S.km != null ? tile(fR(S.r1), `from ${fKm(S.km)} km done`) : null, S.km != null ? tile(fR(S.r2), S.r2 ? `R2 × ${fKm(S.shortKm)} km short of 100` : '100 km reached') : null, tile(fR(S.wag), 'wagers')];
+      const box = [el('h3', {}, fin ? `${DATA.year} bill` : `${DATA.year} bill so far`)];
+      if (!D.length) box.push(el('div', { class: 'stats' }, ...mine, el('div', { class: 'stat' + (due > 0 && PAYON() ? ' pay' : '') }, el('div', { class: 'n' }, fR(B.total)), el('div', { class: 'l' }, fin ? 'total' : 'total so far'), payBit())));
+      else {
+        const anyW = D.some(x => x.wag);
+        box.push(el('div', { class: 'stats' }, ...mine, tile(fR(S.sub), `${first(a)}’s share`)),
+          el('h3', { style: 'margin-top: 16px' }, 'Also on this bill'),
+          el('div', { class: 'scroll' }, el('table', { class: 'fam' }, el('thead', {}, el('tr', {}, el('th', { class: 'l' }, 'Who'), el('th', {}, 'R1 done'), el('th', {}, 'R2 short'), anyW ? el('th', {}, 'Wagers') : null, el('th', {}, 'Total'))),
+            el('tbody', {}, D.map(x => el('tr', {}, el('td', { class: 'name' }, (() => { const b = rn(x.a); if (b.textContent) b.textContent = first(x.a); return b; })(), paw(x.a), el('div', { class: 'cnt' }, x.km != null ? `${fKm(x.km)} km` : 'wagers only')),
+              el('td', {}, x.km != null ? fR(x.r1) : '–'), el('td', {}, x.km != null ? fR(x.r2) : '–'), anyW ? el('td', {}, x.wag ? fR(x.wag) : '–') : null, el('td', { class: 'tot' }, fR(x.sub))))))),
+          el('div', { class: 'stats', style: 'margin-top: 12px' }, el('div', { class: 'stat' + (due > 0 && PAYON() ? ' pay' : '') }, el('div', { class: 'n' }, fR(B.total)),
+            el('div', { class: 'l' }, `${fin ? 'total' : 'total so far'}: ${fR(S.sub)} ${first(a)} + ${fR(B.total - S.sub)} for ${listAnd(D.map(x => first(x.a)))}`), payBit())));
+      }
+      if (notes.length) box.push(el('p', { class: 'note' }, notes.join(' ')));
+      parts.unshift(el('div', { class: 'r-money' }, ...box));
     }
     if (o && !DATA.preview) parts.unshift(el('p', { class: 'note' }, `${a.split(' ')[0]}’s ${B && B.total > 0 ? 'own ' : ''}km${HH[a] && !EXTRAS[a] ? ' and wagers' : ''} go on `, rn(o), '’s bill.'));
   }
