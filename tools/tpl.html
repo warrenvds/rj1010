@@ -691,7 +691,7 @@ function wagerCalc(w, N, S, OFF) {
     const hit = []; let n = 0;   // R100 for each of the two, so at most twice the rate a day
     for (let d = 1; d <= N; d++) {
       const prev = d3.sum(HIST.runs, r => r[0] === PREVYEAR && r[2] === d ? r[3] : 0), now = d3.sum(ALL, x => x[1] === d ? x[2] : 0);
-      const h = (DATA.hosts || []).find(h => +h.day === d), att = turnoutOf(d), pa = h ? +h.turnout_2025 || 0 : 0;
+      const h = (DATA.hosts || []).find(h => +h.day === d), att = turnoutOf(d), pa = h ? parseInt(String(h.turnout_2025).replace(/[^\d]/g, ''), 10) || 0 : 0;
       const why = [now > prev ? 'km' : '', att && att > pa ? 'runners' : ''].filter(Boolean);
       if (why.length) { hit.push(`D${d} ${why.join(' + ')}`); n += why.length; }
     }
