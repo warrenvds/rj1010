@@ -1282,7 +1282,7 @@ function openRunner(a) {
   { const B = billNow(a), o = ownerOf(a), fin = LATEST === 10;   // money row at the top of the card
     if (B && B.total > 0) {
       const notes = [];
-      if (!fin) notes.push(`If the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off the total (R2 less short, R1 more done).`);
+      if (!fin) notes.push(`This amount changes daily until Day 10: it’s your bill if the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off the total (R2 less short, R1 more done).`);
       if (B.fam.length) notes.push(`Includes ${listAnd(B.fam.map(([n]) => n.split(' ')[0] + '’s'))} km.`);
       if (B.paid > 0) notes.push(`${fR(B.paid)} paid so far.`);
       parts.unshift(el('div', { class: 'r-money' }, el('h3', {}, fin ? `${DATA.year} bill` : `${DATA.year} bill so far`), el('div', { class: 'stats' },
