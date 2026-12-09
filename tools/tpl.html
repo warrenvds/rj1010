@@ -1125,6 +1125,7 @@ function drawHosts() {
     el('div', { class: 'bd' }, el('div', { class: 'who' }, h.host),
       el('dl', {}, el('dt', {}, 'Start'), el('dd', {}, h.time), el('dt', {}, 'Meet'), el('dd', {}, h.meeting_point === 'TBC' ? 'To be confirmed' : h.meeting_url ? el('a', { href: h.meeting_url, target: '_blank', rel: 'noopener' }, h.meeting_point) : h.meeting_point),
         el('dt', {}, 'Route'), el('dd', {}, h.route === 'TBC' ? 'To be confirmed' : h.route_url ? el('a', { href: h.route_url, target: '_blank', rel: 'noopener' }, h.route) : h.route), el('dt', {}, 'Treats'), el('dd', {}, h.treats === 'TBC' ? 'A surprise' : h.treats),
+        h.after ? [el('dt', {}, 'Tonight'), el('dd', {}, h.after)] : null,
         turnoutOf(h.day) ? [el('dt', {}, 'Turnout'), el('dd', {}, (((DATA.attendance || {})[h.day] || []).length >= turnoutOf(h.day) ? '' : 'about ') + turnoutOf(h.day) + ' ran')] : null,
         el('dt', {}, 'Last year'), el('dd', {}, h.turnout_2025 + ' ran on Day ' + h.day)),
       (DATA.attendance || {})[h.day] ? el('details', { class: 'came' }, el('summary', {}, `Who came (${DATA.attendance[h.day].length})`),
@@ -1146,7 +1147,7 @@ function runMessage(h) {
   const pa = partnerOn(h.day);
   if (pa && pa.joins_rj) L.push('', `🤝 ${PNAME} runs this one with us.`);
   else if (pa) L.push('', `🔁 Or join ${PNAME}: ${pa.name}, ${pa.time}, ${pa.km} km from ${pa.meeting_point}${pa.note ? ' (' + pa.note.toLowerCase() + ')' : ''}`, pa.route_url || pa.meeting_url || '');
-  L.push('', `🍪☕ Post-run treats: ${tbc(h.treats) ? 'To be confirmed' : h.treats}`, '',
+  L.push('', `🍪☕ Post-run treats: ${tbc(h.treats) ? 'To be confirmed' : h.treats}`, ...(h.after ? ['', `🍽️ Tonight: ${h.after}`] : []), '',
     `Name your run "RJ 10/10 Challenge - Day ${h.day}"`, `All hosted runs: https://${SITE}/#hosts`, '#ForTheKids');
   return L.join('\n');
 }
@@ -1175,7 +1176,7 @@ function runTimes(h) {
 const tbc = v => !v || v === 'TBC';
 const runTitle = h => `RJ 10/10 Day ${h.day}: run with ${h.host}`;
 const runPlace = h => tbc(h.meeting_point) ? 'Meeting point to be confirmed' : h.meeting_point;
-const runNotes = h => [`Hosted by ${h.host}. Starts ${h.time}; arrive 10 minutes early.`, tbc(h.meeting_point) || !h.meeting_url ? '' : 'Map: ' + h.meeting_url, tbc(h.route) ? '' : 'Route: ' + (h.route_url || h.route), tbc(h.treats) ? '' : 'Treats: ' + h.treats,
+const runNotes = h => [`Hosted by ${h.host}. Starts ${h.time}; arrive 10 minutes early.`, tbc(h.meeting_point) || !h.meeting_url ? '' : 'Map: ' + h.meeting_url, tbc(h.route) ? '' : 'Route: ' + (h.route_url || h.route), tbc(h.treats) ? '' : 'Treats: ' + h.treats, h.after ? 'Evening: ' + h.after : '',
   'Name your run "RJ 10/10 Challenge - Day ' + h.day + '".', `Details may change; check the dashboard: https://${SITE}/#hosts`].filter(Boolean).join('\n');
 const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
 function icsDownload(hosts, file) {
