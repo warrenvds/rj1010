@@ -598,8 +598,8 @@ function payLink(a, amount) {
   if (sp > 0) q.set('lastName', n.slice(sp + 1));
   return 'https://pay.yoco.com/rj10and10?' + q;
 }
-// pay buttons show once Day 10 is on the board (add ?paytest to the address to preview them earlier)
-const PAYON = () => !DATA.preview && (LATEST === 10 || /[?&]paytest\b/.test(location.search));
+// pay buttons show only once results are locked (build with --final, Sat 12 Dec 07:00), so nobody pays a part-way bill; ?paytest previews them
+const PAYON = () => !DATA.preview && (DATA.final || /[?&]paytest\b/.test(location.search));
 // choose an amount (many people round up), then open Yoco prefilled
 function payChoose(a, due) {
   const d = $('paydlg'), ups = [...new Set([100, 500, 1000].map(s => Math.ceil((due + 1) / s) * s))].filter(x => x > due).slice(0, 3);
@@ -1317,7 +1317,7 @@ function openRunner(a) {
         el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.wag)), el('div', { class: 'l' }, 'wagers')),
         (() => { const due = Math.round((B.total - B.paid) * 100) / 100, kids = [el('div', { class: 'n' }, fR(B.total)), el('div', { class: 'l' }, fin ? 'total' : 'total so far')];
           if (due <= 0) return el('div', { class: 'stat' }, ...kids, el('div', { class: 's' }, 'Paid, thank you'));
-          if (!PAYON()) return el('div', { class: 'stat' }, ...kids, el('div', { class: 's' }, 'Paying opens after Day 10'));
+          if (!PAYON()) return el('div', { class: 'stat' }, ...kids, el('div', { class: 's' }, 'Paying opens when results are final (Sat 12 Dec)'));
           const b = el('button', { type: 'button', class: 'btn', style: 'background: var(--gold); color: #000' }, `Pay ${fR(due)}`); b.onclick = () => payChoose(a, due);
           return el('div', { class: 'stat pay' }, ...kids, b); })()),
         notes.length ? el('p', { class: 'note' }, notes.join(' ')) : null));
