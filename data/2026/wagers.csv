@@ -8,7 +8,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 7,R500 if Claudia promises to stop making pledges for people to run in Speedos,Kieren Jacobsen,if_yes,,,,,,,,,500,pending,"Over to you, Claudia"
 8,R500 if Natalia Gomes and her sister Daniela Gomes Brazao both complete 100 km,Claudia Freeman,if_100,Natalia Gomes;Daniela Gomes Brazao,,,,,,,,500,,
 9,R50 for every runner who completes the 10/10 (100 km) for the first time,Carlos Morais,per_new_finisher,,,50,,,,,,,,
-10,R10 per km that Marco Ghisleni and Bianca Morais run together,Carlos Morais,per_km,Bianca Morais:3-6,,10,,,,,,,,"Bianca's own km on Days 3 to 6, all run with Marco"
+10,R10 per km that Marco Ghisleni and Bianca Morais run together,Carlos Morais,per_km,Bianca Morais:3-6;Bianca Morais:9-9,,10,,,,,,,,Bianca's own km on the days she ran with Marco (Days 3 to 6 and 9)
 11,R10 for every runner at his hosted run on the last day (Day 10),Carlos Morais,per_attendee,,10,10,,,,,,,,
 12,R10 for everyone who comes to the final dinner on the 10th,Carlos Morais,per_count,,,10,,,,,,,,Head count after the dinner
 13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,yes,All the Ghislenis ran together
