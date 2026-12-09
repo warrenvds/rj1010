@@ -6,6 +6,8 @@ set -eo pipefail
 cd "$(dirname "$0")/.."
 X="$1"; shift
 OUT=/tmp/rj-live.json; T=tools/test
+# collaborators (e.g. Rainer) also push to main: pick up their template changes before building, and stop if the histories have split
+git fetch -q origin main && git merge -q --ff-only origin/main || { echo "GITHUB HAS CHANGES THAT DON'T FAST-FORWARD: merge them by hand first, nothing published"; exit 1; }
 [ -d $T/node_modules ] || bash $T/setup.sh
 if [ -n "$STATUS" ]; then   # Kobus's scrape_status.json: STATUS=<path> [FILE_ID=..] [REV=..]
   set +e; python3 tools/check_status.py "$STATUS" $FILE_ID $REV | tee /tmp/rj-status.txt; rc=${PIPESTATUS[0]}; set -e
