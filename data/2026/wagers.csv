@@ -23,7 +23,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 22,R250 if Warren runs 10 km+ without visibly sweating (one attempt across the 10 days),Nick Matulovich,if_yes,,,,,,,,,250,yes,"Diego verified, Day 1"
 23,"R250 if Jessica Hamuy Blanco recreates her NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster)",Nick Matulovich,if_yes,,,,,,,,,250,pending,Video required
 24,"R250 if Diego Hamuy Blanco recreates his NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster), and waves to the crowd",Nick Matulovich,if_yes,,,,,,,,,250,pending,Video and wave required
-25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Nikita Ghisleni,if_yes,,,100,,,,17,,,yes,17 Ghislenis ran together on Day 5 (confirmed by Carlos)
+25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Nikita Nowicki,if_yes,,,100,,,,17,,,yes,17 Ghislenis ran together on Day 5 (confirmed by Carlos)
 26,R10 for every km above 10 km a day that Rudi Costa or Sean Jones runs,Natalia Gomes,per_km_over,Rudi Costa;Sean Jones,,10,,,,,10,,,
 27,R200 if Claudia Freeman commits to not making pledges for men running in Speedos,Natalia Gomes,if_yes,,,,,,,,,200,pending,
 28,All profits on Revive orders placed through Natalia for the challenge,Natalia Gomes,fixed,,,,,,,,,,,Profit amount to come. Order through Natalia in advance; Carlos delivers
