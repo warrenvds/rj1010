@@ -67,6 +67,7 @@ h3 { font-size: 17px; font-weight: 600; margin: 0; }
 .stat .n { font-family: "Saira Condensed", "Arial Narrow", sans-serif; font-weight: 800; font-size: 40px; line-height: 1; }
 .stat .l { font-size: 14px; color: var(--muted); }
 .stat .s { font-size: 13px; }
+a.stat.pay { color: inherit; text-decoration: none; display: block; } a.stat.pay .btn { display: inline-block; background: var(--gold); color: #000; } a.stat.pay:hover .btn, a.stat.pay:focus-visible .btn { text-decoration: underline; }
 .up { color: var(--ok); } .down { color: var(--bad); }
 
 /* podium */
@@ -582,6 +583,14 @@ function ledger(N) {
   for (const [a, v] of Object.entries(PAY)) get(a).paid += v;
   for (const r of rows.values()) { r.r1 = Math.round(r.r1); r.r2 = Math.round(r.r2); r.due = r.r1 + r.r2 + r.wag; r.status = r.due <= 0 && r.paid > 0 ? 'Donation' : r.paid >= r.due - 0.5 ? 'Paid' : r.paid > 0 ? 'Part paid' : 'Outstanding'; }
   return [...rows.values()].sort((x, y) => y.due - x.due || y.paid - x.paid);
+}
+// Yoco payment page, prefilled: amount in rand, reference RJ1010-NameSurname, first name = first word, last name = the rest
+function payLink(a, amount) {
+  const n = a.replace(/\s*\(.*?\)\s*/g, ' ').trim(), sp = n.indexOf(' ');
+  const q = new URLSearchParams({ amount: String(amount), reference: 'RJ1010-' + n.replace(/[^\p{L}\p{N}]/gu, ''), firstName: sp < 0 ? n : n.slice(0, sp) });
+  if (sp > 0) q.set('lastName', n.slice(sp + 1));
+  q.set('email', 'warrenvds@gmail.com');
+  return 'https://pay.yoco.com/rj10and10?' + q;
 }
 // one person's bill as if the challenge ended now: R2 per km short of 100 counted before Day 10 too (runner cards; equals ledger r2 from Day 10)
 function billNow(a) {
@@ -1237,11 +1246,11 @@ function openRunner(a) {
   $('r-sub').replaceChildren();
   $('r-sub').append(!P.rows.length ? 'No runs logged yet' : P.rows.length === 1 && P.rows[0].live ? 'First 10/10 Challenge' : `${P.rows.length} challenges since ${first}`);
   if (sid && !PETS.has(a) && !KIDS.has(a)) $('r-sub').append(' · ', el('a', { class: 'r-strava', href: 'https://www.strava.com/athletes/' + sid, target: '_blank', rel: 'noopener' }, 'Strava profile ↗'));
-  const parts = [el('div', { class: 'stats' },
+  const parts = [el('div', {}, el('h3', {}, 'All 10/10 challenges'), el('div', { class: 'stats' },
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(P.allKm))), el('div', { class: 'l' }, 'km across all challenges')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, String(P.hundreds)), el('div', { class: 'l' }, P.hundreds === 1 ? 'time past 100 km' : 'times past 100 km')),
     P.best ? el('div', { class: 'stat' }, el('div', { class: 'n' }, fKm(P.best.km)), el('div', { class: 'l' }, `best year, ${P.best.y}`)) : null,
-    P.bestD ? el('div', { class: 'stat' }, el('div', { class: 'n' }, fKm(P.bestD.k)), el('div', { class: 'l' }, `longest day, Day ${P.bestD.d} ${P.bestD.y}`)) : null)];
+    P.bestD ? el('div', { class: 'stat' }, el('div', { class: 'n' }, fKm(P.bestD.k)), el('div', { class: 'l' }, `longest day, Day ${P.bestD.d} ${P.bestD.y}`)) : null))];
   if (P.live.length) {
     const byDay = d3.rollup(P.live, v => d3.sum(v, x => x[2]), x => x[1]);
     parts.push(el('div', {}, el('h3', {}, `${DATA.year} by day`), el('div', { class: 'r-strip' }, d3.range(1, 11).map(d => el('div', { style: byDay.get(d) ? 'background: color-mix(in srgb, var(--gold) 45%, transparent)' : d > LATEST ? 'color: var(--muted); border-style: dashed' : 'color: var(--muted)' }, el('small', {}, 'D' + d), byDay.get(d) ? d3.format('.1f')(byDay.get(d)) : d > LATEST ? '' : '·')))));
@@ -1280,7 +1289,9 @@ function openRunner(a) {
         el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.done)), el('div', { class: 'l' }, `from ${fKm(B.km)} km done`)),
         el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.short)), el('div', { class: 'l' }, B.short ? `R2 × ${fKm(B.shortKm)} km short of 100` : '100 km reached')),
         el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.wag)), el('div', { class: 'l' }, 'wagers')),
-        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.total)), el('div', { class: 'l' }, fin ? 'total' : 'total so far'))),
+        (() => { const due = Math.round((B.total - B.paid) * 100) / 100, kids = [el('div', { class: 'n' }, fR(B.total)), el('div', { class: 'l' }, fin ? 'total' : 'total so far')];
+          if (due <= 0) return el('div', { class: 'stat' }, ...kids, el('div', { class: 's' }, 'Paid, thank you'));
+          return el('a', { class: 'stat pay', href: payLink(a, due), target: '_blank', rel: 'noopener' }, ...kids, el('span', { class: 'btn' }, `Pay ${fR(due)} ↗`)); })()),
         notes.length ? el('p', { class: 'note' }, notes.join(' ')) : null));
     }
     if (o && !DATA.preview) parts.unshift(el('p', { class: 'note' }, `${a.split(' ')[0]}’s ${B && B.total > 0 ? 'own ' : ''}km go on `, rn(o), '’s bill.'));
