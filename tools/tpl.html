@@ -583,6 +583,15 @@ function ledger(N) {
   for (const r of rows.values()) { r.r1 = Math.round(r.r1); r.r2 = Math.round(r.r2); r.due = r.r1 + r.r2 + r.wag; r.status = r.due <= 0 && r.paid > 0 ? 'Donation' : r.paid >= r.due - 0.5 ? 'Paid' : r.paid > 0 ? 'Part paid' : 'Outstanding'; }
   return [...rows.values()].sort((x, y) => y.due - x.due || y.paid - x.paid);
 }
+// one person's bill as if the challenge ended now: R2 per km short of 100 counted before Day 10 too (runner cards; equals ledger r2 from Day 10)
+function billNow(a) {
+  if (DATA.preview) return null;
+  const r = ledger(LATEST).find(x => x.a === a); if (!r) return null;
+  const OFF = officialKm(LATEST), gap = k => Math.max(0, 100 - k), own = a in OFF && !ownerOf(a);   // a kid's own km are on the parent's bill, but a pet can be on the kid's
+  const shortKm = (own ? gap(r.km) : 0) + d3.sum(r.fam || [], ([, k]) => gap(k));
+  const short = Math.round(2 * shortKm);
+  return { km: d3.sum([own ? r.km : 0, ...(r.fam || []).map(([, k]) => k)]), shortKm, done: r.r1, short, wag: r.wag, total: r.r1 + short + r.wag, paid: r.paid, fam: r.fam || [] };
+}
 
 // ---------- wagers: each row carries a rule, worked out live (data/<year>/wagers.csv) ----------
 const CUR = { ZAR: 'R', EUR: '€', GBP: '£', USD: '$', CNY: '¥' };
@@ -1261,6 +1270,21 @@ function openRunner(a) {
     if (mine.length) parts.push(el('div', {}, el('h3', {}, `${DATA.preview ? DATA.year + 1 : DATA.year} wagers`), el('ul', { class: 'r-aw' }, mine.map(w => el('li', {}, el('b', {}, `#${w.no} `), w.wager, ' ', el('span', {}, w.payer === a ? 'you pay' : 'paid by ' + w.payer, ' · ', w.state === 'won' || w.zar ? fR(w.zar) : w.state === 'lost' ? 'R0' : potOf(w) ? fR(potOf(w)) + '?' : 'open')))))); }
   if (P.live.length) { const out = el('div', { class: 'r-share' }), b = el('button', { type: 'button', class: 'btn' }, 'Make my status picture'); b.onclick = () => shareStatus(a, out); out.append(b);
     parts.splice(1, 0, el('div', {}, el('h3', {}, 'Share your challenge'), out)); }
+  { const B = billNow(a), o = ownerOf(a), fin = LATEST === 10;   // money row at the top of the card
+    if (B && B.total > 0) {
+      const notes = [];
+      if (!fin) notes.push(`If the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off the total (R2 less short, R1 more done).`);
+      if (B.fam.length) notes.push(`Includes ${listAnd(B.fam.map(([n]) => n.split(' ')[0] + '’s'))} km.`);
+      if (B.paid > 0) notes.push(`${fR(B.paid)} paid so far.`);
+      parts.unshift(el('div', { class: 'r-money' }, el('h3', {}, fin ? `${DATA.year} bill` : `${DATA.year} bill so far`), el('div', { class: 'stats' },
+        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.done)), el('div', { class: 'l' }, `from ${fKm(B.km)} km done`)),
+        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.short)), el('div', { class: 'l' }, B.short ? `R2 × ${fKm(B.shortKm)} km short of 100` : '100 km reached')),
+        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.wag)), el('div', { class: 'l' }, 'wagers')),
+        el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(B.total)), el('div', { class: 'l' }, fin ? 'total' : 'total so far'))),
+        notes.length ? el('p', { class: 'note' }, notes.join(' ')) : null));
+    }
+    if (o && !DATA.preview) parts.unshift(el('p', { class: 'note' }, `${a.split(' ')[0]}’s ${B && B.total > 0 ? 'own ' : ''}km go on `, rn(o), '’s bill.'));
+  }
   $('r-body').replaceChildren(...parts);
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
