@@ -222,6 +222,8 @@ if A.src != '2025' or os.path.isdir(side):
         D['extras'][n] = {'kind': kind, 'owner': tidy(r.get('owner'))}
         D['acts'].append([n, int(day), round(km, 2), 'Run', None, None, None])
     # kids or pets who join every activity of an adult (links.csv: name,kind,owner): their km mirror the adult's, day by day
+    # households.csv (name,bill_to): one bill for a family, kids, pets and adults alike (Who owes what, runner cards, pay buttons)
+    D['households'] = {tidy(r['name']): tidy(r['bill_to']) for r in read('households.csv') if r.get('name') and r.get('bill_to')}
     linked = {}
     for r in read('links.csv'):
         n, kind, o = tidy(r.get('name')), (r.get('kind') or 'kid').lower(), tidy(r.get('owner'))

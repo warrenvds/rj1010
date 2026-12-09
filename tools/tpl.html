@@ -576,16 +576,18 @@ const PAY = DATA.payments || {};
 const EXTRAS = DATA.extras || {};   // { name: { kind: 'kid' | 'pet', owner } } from data/<year>/extras.csv
 const KIDS = new Set(Object.keys(EXTRAS).filter(n => EXTRAS[n].kind === 'kid'));
 const ownerOf = n => (EXTRAS[n] || {}).owner || '';
+const HH = DATA.households || {};   // households.csv: whose bill each person is on
+const billTo = n => { let o = HH[n] || ownerOf(n), i = 0; while (o && HH[o] && HH[o] !== o && i++ < 5) o = HH[o]; return o && o !== n ? o : ''; };
 function ledger(N) {
   const OFF = officialKm(N), rows = new Map();
   const get = a => rows.get(a) || (rows.set(a, { a, km: 0, r1: 0, r2: 0, wag: 0, due: 0, paid: 0 }), rows.get(a));
   for (const [a, k] of Object.entries(OFF)) {
-    const o = ownerOf(a);
+    const o = billTo(a);
     if (o) { const r = get(o); r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0; (r.fam = r.fam || []).push([a, k]); continue; }   // kids and pets: their R1/km and R2 shortfall go on the parent's or owner's bill
     const r = get(a); r.km = k; r.r1 += k; r.r2 += N === 10 ? 2 * Math.max(0, 100 - k) : 0;
   }
-  for (const w of wagerBook(N)) if (w.payer && w.zar) get(w.payer).wag += w.zar;
-  for (const [a, v] of Object.entries(PAY)) get(a).paid += v;
+  for (const w of wagerBook(N)) if (w.payer && w.zar) get(billTo(w.payer) || w.payer).wag += w.zar;
+  for (const [a, v] of Object.entries(PAY)) get(billTo(a) || a).paid += v;
   for (const r of rows.values()) { r.r1 = Math.round(r.r1); r.r2 = Math.round(r.r2); r.due = r.r1 + r.r2 + r.wag; r.status = r.due <= 0 && r.paid > 0 ? 'Donation' : r.paid >= r.due - 0.5 ? 'Paid' : r.paid > 0 ? 'Part paid' : 'Outstanding'; }
   return [...rows.values()].sort((x, y) => y.due - x.due || y.paid - x.paid);
 }
@@ -620,7 +622,7 @@ function payChoose(a, due) {
 function billNow(a) {
   if (DATA.preview) return null;
   const r = ledger(LATEST).find(x => x.a === a); if (!r) return null;
-  const OFF = officialKm(LATEST), gap = k => Math.max(0, 100 - k), own = a in OFF && !ownerOf(a);   // a kid's own km are on the parent's bill, but a pet can be on the kid's
+  const OFF = officialKm(LATEST), gap = k => Math.max(0, 100 - k), own = a in OFF && !billTo(a);   // a kid's own km are on the parent's bill, but a pet can be on the kid's
   const shortKm = (own ? gap(r.km) : 0) + d3.sum(r.fam || [], ([, k]) => gap(k));
   const short = Math.round(2 * shortKm);
   return { km: d3.sum([own ? r.km : 0, ...(r.fam || []).map(([, k]) => k)]), shortKm, done: r.r1, short, wag: r.wag, total: r.r1 + short + r.wag, paid: r.paid, fam: r.fam || [] };
@@ -1303,7 +1305,7 @@ function openRunner(a) {
     if (mine.length) parts.push(el('div', {}, el('h3', {}, `${DATA.preview ? DATA.year + 1 : DATA.year} wagers`), el('ul', { class: 'r-aw' }, mine.map(w => el('li', {}, el('b', {}, `#${w.no} `), w.wager, ' ', el('span', {}, w.payer === a ? 'you pay' : 'paid by ' + w.payer, ' · ', w.state === 'won' || w.zar ? fR(w.zar) : w.state === 'lost' ? 'R0' : potOf(w) ? fR(potOf(w)) + '?' : 'open')))))); }
   if (P.live.length) { const out = el('div', { class: 'r-share' }), b = el('button', { type: 'button', class: 'btn' }, 'Make my status picture'); b.onclick = () => shareStatus(a, out); out.append(b);
     parts.splice(1, 0, el('div', {}, el('h3', {}, 'Share your challenge'), out)); }
-  { const B = billNow(a), o = ownerOf(a), fin = LATEST === 10;   // money row at the top of the card
+  { const B = billNow(a), o = billTo(a), fin = LATEST === 10;   // money row at the top of the card
     if (B && B.total > 0) {
       const notes = [];
       if (!fin) notes.push(`This amount changes daily until Day 10: it’s your bill if the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off the total (R2 less short, R1 more done).`);
@@ -1320,7 +1322,7 @@ function openRunner(a) {
           return el('div', { class: 'stat pay' }, ...kids, b); })()),
         notes.length ? el('p', { class: 'note' }, notes.join(' ')) : null));
     }
-    if (o && !DATA.preview) parts.unshift(el('p', { class: 'note' }, `${a.split(' ')[0]}’s ${B && B.total > 0 ? 'own ' : ''}km go on `, rn(o), '’s bill.'));
+    if (o && !DATA.preview) parts.unshift(el('p', { class: 'note' }, `${a.split(' ')[0]}’s ${B && B.total > 0 ? 'own ' : ''}km${HH[a] && !EXTRAS[a] ? ' and wagers' : ''} go on `, rn(o), '’s bill.'));
   }
   $('r-body').replaceChildren(...parts);
   if (!dlg.open) dlg.showModal();

@@ -47,7 +47,7 @@ year,rank,athlete,r1,r2,wagers,total,paid,balance,paid_by
 2025,46,Lene Lee Barrett,R75,R50,R0,R125,,R125,Lene Lee Barrett
 2025,47,Mark Grace,R72,R55,R0,R128,,R128,Mark Grace
 2025,48,Andrew Laver,R72,R57,R0,R128,R500,-R372,Andrew Laver
-2025,49,Rainer Nowicki,R71,R59,R0,R129,"R1,000",-R871,Rainer Nowicki
+2025,49,Rainer Nowicki,R71,R59,R0,R129,R833,-R704,Rainer Nowicki
 2025,50,Jono Baiocchi,R67,R66,R0,R133,,R133,Jono Baiocchi
 2025,51,Avril Moolman,R63,R75,R0,R137,R150,-R13,Avril Moolman
 2025,52,Andre Laubscher,R63,R75,R0,R137,"R1,000",-R863,Andre Laubscher
@@ -66,7 +66,7 @@ year,rank,athlete,r1,r2,wagers,total,paid,balance,paid_by
 2025,65,Thabo Motaung,R36,R127,R0,R164,,R164,Thabo Motaung
 2025,66,Lesley Deeley,R35,R130,R0,R165,,R165,Lesley Deeley
 2025,67,Maria Paschalides,R35,R131,R0,R165,,R165,Maria Paschalides
-2025,68,Nikita Nowicki,R33,R133,R0,R167,,R167,Nikita Nowicki
+2025,68,Nikita Nowicki,R33,R133,R0,R167,R167,R0,Rainer Nowicki
 2025,69,Sandra Voerman,R32,R136,R0,R168,,R168,Sandra Voerman
 2025,70,Tristan Eley,R31,R139,R0,R169,R170,-R1,Tristan Eley
 2025,71,Craig Swanepoel,R28,R145,R0,R172,R250,-R78,Craig Swanepoel
