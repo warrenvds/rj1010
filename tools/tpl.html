@@ -367,7 +367,7 @@ footer b { color: var(--gold); }
       <details class="faq"><summary>When does the leaderboard update?</summary><p>Every morning, with the previous day&#x27;s activities. The last two days are re-checked each time, so a late upload or a renamed run still gets picked up.</p></details>
       <details class="faq"><summary>Do I have to come to the hosted runs?</summary><p>No, but they&#x27;re the best part. There&#x27;s one every day: weekdays at 05:00, weekends at 06:30. Hosts, routes, meeting points and treats are on the Hosted runs tab. Bedfordview Athletics (BCC) runners are welcome too, and their alternative runs are listed there.</p></details>
       <details class="faq"><summary>Can my kids or my dog take part?</summary><p>Yes. Kids and dogs don&#x27;t need Strava: tell Warren their km and they&#x27;ll appear on the RJ Kids or RJ Pets board, with their R1 and R2 added to a parent&#x27;s bill.</p></details>
-      <details class="faq"><summary>When and how do I pay?</summary><p>Once the final results are published on Saturday 12 December:</p><ul><li>Bank: FNB</li><li>Account name: Retro Joes Athletics Club</li><li>Account number: 63080189848</li><li>Branch code: 250655</li><li>Reference: your name and surname</li></ul><p>The Money for the Kids tab shows what you owe, wagers included.</p></details>
+      <details class="faq"><summary>When and how do I pay?</summary><p>Once the final results are published on Saturday 12 December:</p><ul><li>Bank: FNB</li><li>Account name: Retro Joes Athletics Club</li><li>Account number: 63080189848</li><li>Branch code: 250655</li><li>Reference: your name and surname</li></ul><p>EFT is preferred because there are no fees. You can also pay by card: tap <b>Pay</b> next to your name on the Money for the Kids tab (Yoco takes a card fee of about 2.3%). That tab shows what you owe, wagers included.</p></details>
       <details class="faq"><summary>I spotted a mistake or something is missing. What do I do?</summary><p>Let Warren van der Struys (<a href="https://wa.me/27827256777" target="_blank" rel="noopener">082 725 6777</a>) or Kobus Engelbrecht (<a href="https://wa.me/27739541863" target="_blank" rel="noopener">073 954 1863</a>) know. Corrections close when the results are locked on Saturday 12 December at 07:00.</p></details>
     </div>
   </section>
@@ -478,7 +478,7 @@ footer b { color: var(--gold); }
       <div class="card"><h3>Funds raised each year</h3><div class="chart" id="m-hist"></div></div>
       <div class="card bank"><h3>How to pay</h3>
         <dl><dt>Account name</dt><dd>Retro Joes Athletics Club</dd><dt>Bank</dt><dd>FNB</dd><dt>Account number</dt><dd><b>63080189848</b></dd><dt>Branch code</dt><dd>250655</dd><dt>Reference</dt><dd><b>Your name and surname</b>, e.g. “Jo Soap”</dd></dl>
-        <p class="note">Please pay once results are final on Saturday 12 December. One payment can cover your kids and pets too. It can take a few days for a payment to show here.</p></div>
+        <p class="note"><b>EFT is preferred</b>, as there are no fees. If card is easier, tap <b>Pay</b> next to your name in Who owes what (or on your runner card) to pay with Yoco; it takes a card fee of about 2.3%, so EFT is best for bigger amounts. Please pay once results are final on Saturday 12 December. One payment can cover your kids and pets too. It can take a few days for a payment to show here.</p></div>
     </div>
     <div>
       <h2>Who owes what</h2>
@@ -608,8 +608,12 @@ function payChoose(a, due) {
   btns.forEach((b, i) => b.onclick = () => { btns.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false')); other.value = ''; set([due, ...ups][i]); });
   other.oninput = () => { const v = +other.value; if (v > 0) { btns.forEach(o => o.setAttribute('aria-pressed', 'false')); set(v); } };
   $('pay-h').textContent = fname(a) + '’s 10/10 bill'; $('pay-sub').textContent = `You owe ${fR(due)}. Anything extra goes to the kids too.`;
-  $('pay-body').replaceChildren(el('div', {}, el('h3', {}, 'Choose an amount'), el('div', { class: 'amts' }, btns), el('label', { class: 'payother' }, 'Or another amount: R', other), go,
-    el('p', { class: 'note' }, `Opens Yoco's secure payment page with the reference RJ1010-${a.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^\p{L}\p{N}]/gu, '')} filled in, so we can match your payment. Yoco charges a small card fee, which comes off the club's side.`)));
+  const ref = a.replace(/\s*\(.*?\)\s*/g, ' ').trim(), fee = Math.round(due * 0.023);
+  const eft = el('div', { class: 'card bank', style: 'margin-bottom: 14px' }, el('h3', {}, 'EFT preferred: no fees'),
+    el('dl', {}, el('dt', {}, 'Account name'), el('dd', {}, 'Retro Joes Athletics Club'), el('dt', {}, 'Bank'), el('dd', {}, 'FNB'), el('dt', {}, 'Account number'), el('dd', {}, el('b', {}, '63080189848')), el('dt', {}, 'Branch code'), el('dd', {}, '250655'), el('dt', {}, 'Reference'), el('dd', {}, el('b', {}, ref))),
+    due >= 1000 ? el('p', { class: 'note' }, `On ${fR(due)}, paying by EFT keeps about ${fR(fee)} in card fees with the kids.`) : null);
+  $('pay-body').replaceChildren(eft, el('div', {}, el('h3', {}, 'Or pay by card with Yoco'), el('div', { class: 'amts' }, btns), el('label', { class: 'payother' }, 'Or another amount: R', other), go,
+    el('p', { class: 'note' }, `Opens Yoco's secure payment page with the reference RJ1010-${a.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^\p{L}\p{N}]/gu, '')} filled in, so we can match your payment. Yoco takes a card fee of about 2.3% from what you pay, so EFT is best for bigger amounts.`)));
   set(due); $('pay-close').onclick = () => d.close(); d.showModal();
 }
 // one person's bill as if the challenge ended now: R2 per km short of 100 counted before Day 10 too (runner cards; equals ledger r2 from Day 10)
