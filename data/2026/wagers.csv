@@ -40,7 +40,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 39,R10 for every km Jono Baiocchi runs over 50 km,Kyle McWilliam,per_km_over_total,Jono Baiocchi,,10,,,,,50,,,
 40,R500 if Jono Baiocchi completes the 10/10 with a smile every day and drops the attitude (done if he reaches 100 km),Paige Lindenberg,if_100,Jono Baiocchi,,,,,,,,500,,
 41,"R200 for every run Craig Jackson does with the RJ group in an RJ shirt, doubled to R400 when Dale Jackson joins him in one",Claudia Freeman,per_count,,,200,,,,,,,,Runs to be confirmed (a run with Dale counts twice)
-42,R500 if Natalia Gomes's total km beat her word count in the WhatsApp group from 2 to 10 Dec,Kieren Jacobsen,if_yes,,,,,,,,,500,no,Not a chance
+42,R500 if Natalia Gomes's total km beat her word count in the WhatsApp group from 2 to 10 Dec,Kieren Jacobsen,if_yes,,,,,,,,,500,yes,Marked won by Warren on Day 10
 43,R500 donated by Jono Baiocchi's sister to encourage him to finish the 10 days (on Paige's bill),Paige Lindenberg,fixed,,,,,,,,,500,,
 44,R200 if Bianca Morais gets everyone lost again on the Day 3 run and makes it look unplanned,Natalia Gomes,if_yes,,,,,,,,,200,yes,Lost again on Day 3
 45,"Man United v Newcastle with Kieren Jacobsen: the winner donates R200, the loser runs Day 3 in the other team's jersey. Newcastle won 2-1, so Rainer pays and Kieren wears black and white",Rainer Nowicki,fixed,,,,,,,,,200,,Kieren ran Day 3 in a Newcastle jersey
