@@ -14,7 +14,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,yes,All the Ghislenis ran together
 14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,pending,
 15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,,500,yes,Done on the flight from China
-16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,320,,,,"Justin 200, Jono 120 (to Day 9)"
+16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,380,,,,"Justin 230, Jono 150 (to Day 10)"
 17,¥380 (CNY) if Jessica Hamuy Blanco does a run in China wearing a MAGA hat,Nick Matulovich,if_yes,,,,CNY,2.62,,,,380,pending,Photos required
 18,R100 for every first-time 10/10 runner who reaches 100 km or more,Nick Matulovich,per_new_finisher,,,100,,,,,,,,
 19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,,500,yes,Suit and cigar on Day 4
@@ -80,7 +80,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 79,"R1,000 if Team van der Struys finishes second in the crews, plus R500 if they average over 100 km per runner",Jessica Hamuy Blanco,crew_rank,Team van der Struys,,500,,,,2,100,1000,,
 80,R500 if Team Ghisleni finishes in the top 10 crews,Jessica Hamuy Blanco,crew_rank,Team Ghisleni,,,,,,10,,500,,
 81,R200 if Sasha van der Struys gets onto the leaderboard,Jessica Hamuy Blanco,if_yes,,,,,,,,,200,yes,Sasha walked 3.04 km with Warren and Taylor on Day 7
-82,R500 if Kobus Engelbrecht does his Day 10 run in his dinosaur suit (or another full-body animal suit),Jessica Hamuy Blanco,if_yes,,,,,,,,,500,pending,Photo required
+82,R500 if Kobus Engelbrecht does his Day 10 run in his dinosaur suit (or another full-body animal suit),Jessica Hamuy Blanco,if_yes,,,,,,,,,500,yes,Kobus ran Day 10 in his dinosaur suit
 83,R500 if Carla Johnson does her Day 10 run in her dinosaur suit (or another full-body animal suit),Jessica Hamuy Blanco,if_yes,,,,,,,,,500,pending,Photo required
 84,The 100 km club: R10 for every runner who finishes the 10 days on 100 km or more,Warren van der Struys,per_finisher,,,10,,,,,,,,
 85,"R200 if the club passes 8,000 km by the end of Day 10",Warren van der Struys,if_club_total,,,,,,,,8000,200,,
@@ -95,27 +95,27 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 94,"R1,000 for every runner who starts and ends their run holding a Dis-Chem packet",Rui Morais,if_yes,,,1000,,,,,,,pending,Photo required
 95,R250 if Kim and Michael Dempsey log at least 5 km with Noah on Thursday (Day 10),Natalia Gomes,if_yes,,,,,,,,,250,pending,
 96,R200 if Mark Grace keeps his Movember moustache until the end of the 10/10,Kyle McWilliam,if_yes,,,,,,,,,200,pending,
-97,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Thomas Briggs,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-98,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Cindy,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-99,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Simone,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-100,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Megan Whelan,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-101,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Mark Grace,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-102,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Natalia Gomes,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-103,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Nikita Nowicki,if_yes,,,,,,,,,100,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-104,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Kris Matulovich,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-105,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",JM,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-106,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Thabo Motaung,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-107,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Rui Morais,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-108,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Roxanne Harley,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-109,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Carlos Morais,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-110,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Kieren Jacobsen,if_yes,,,,,,,,,1000,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-111,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Reece Jacobsen,if_yes,,,,,,,,,500,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-112,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Craig van der Westhuizen,if_yes,,,,,,,,,500,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-113,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Bianca Morais,if_yes,,,,,,,,,500,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-114,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Tarryn Jacobsen,if_yes,,,,,,,,,500,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-115,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Daniel de Barros,if_yes,,,,,,,,,200,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-116,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Jono Baiocchi,if_yes,,,,,,,,,200,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
-117,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Rainer Nowicki,if_yes,,,,,,,,,200,pending,"Poll reached R10,300 on 8 Dec. Due once Rui runs in the suit on Thursday"
+97,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Thomas Briggs,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+98,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Cindy,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+99,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Simone,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+100,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Megan Whelan,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+101,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Mark Grace,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+102,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Natalia Gomes,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+103,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Nikita Nowicki,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+104,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Kris Matulovich,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+105,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",JM,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+106,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Thabo Motaung,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+107,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Rui Morais,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+108,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Roxanne Harley,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+109,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Carlos Morais,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+110,"R1,000 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Kieren Jacobsen,if_yes,,,,,,,,,1000,yes,Rui ran Day 10 in his green Dis-Chem suit
+111,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Reece Jacobsen,if_yes,,,,,,,,,500,yes,Rui ran Day 10 in his green Dis-Chem suit
+112,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Craig van der Westhuizen,if_yes,,,,,,,,,500,yes,Rui ran Day 10 in his green Dis-Chem suit
+113,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Bianca Morais,if_yes,,,,,,,,,500,yes,Rui ran Day 10 in his green Dis-Chem suit
+114,"R500 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Tarryn Jacobsen,if_yes,,,,,,,,,500,yes,Rui ran Day 10 in his green Dis-Chem suit
+115,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Daniel de Barros,if_yes,,,,,,,,,200,yes,Rui ran Day 10 in his green Dis-Chem suit
+116,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Jono Baiocchi,if_yes,,,,,,,,,200,yes,Rui ran Day 10 in his green Dis-Chem suit
+117,"R200 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Rainer Nowicki,if_yes,,,,,,,,,200,yes,Rui ran Day 10 in his green Dis-Chem suit
 118,"R1,000 for any piece of shelving taken from a Clicks and brought to the run",Rui Morais,if_yes,,,1000,,,,,,,pending,Photo required
 119,R10 per push-up for the six ladies who did 10 push-ups each on Day 8 (60 push-ups),Helen Coop,fixed,,,,,,,,,600,,
 120,The 100 km club: R10 for every runner who finishes the 10 days on 100 km or more (matching Warren's wager 84),Neil Caldwell,per_finisher,,,10,,,,,,,,
@@ -126,3 +126,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 125,"R3 for everyone who logs all 10 days, up to 50 people (matching Warren's wager 89)",Neil Caldwell,per_streak,,,3,,,,50,,,,
 126,R20 for every runner at Jessica's hosted run on Day 9,Nick Matulovich,per_attendee,,9,20,,,,,,,,
 127,R50 extra for every Day 9 runner who adds a Munro Drive up-and-down loop,Nick Matulovich,per_count,,,50,,,,0,,,,No one did the Munro loop
+128,"Doubles Paige Lindenberg's Dis-Chem till slip (R1,202.69), plus R100 for the walk",Rui Morais,fixed,,,,,,,,,2505.38,,More slips to come
+129,"R3.25 if Warren brings Kent's water bottle to Day 10, R50 if it holds ice-cold water, R100 if ice-cold beer",Kent Raines,fixed,,,,,,,,,100,,Warren brought it full of beer
+130,R100 because Kent drank the beer at 6am on Day 10,Warren van der Struys,fixed,,,,,,,,,100,,
+131,R500 if Kobus Engelbrecht or Carla Johnson runs Day 10 in a dinosaur suit,Warren van der Struys,if_yes,,,,,,,,,500,yes,Kobus ran in his dinosaur suit
