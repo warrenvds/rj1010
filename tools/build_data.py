@@ -7,7 +7,7 @@
 --final        results are locked (after 07:00 on Saturday 12 December).
 --side DIR     folder with the hand-kept files below. Default: ../data/<year> next to this script.
                  wagers.csv      no,wager,payer,amount   (payer = participant name as on Strava)
-                 payments.csv    name,amount[,date,note] (one row per payment; repeats add up)
+                 payments.csv    date,name,amount,method,note (one row per payment, as received; repeats add up)
                  crews.csv       name,crew               (overrides the surname crews)
                  attendance.csv  day,name                (hosted-run attendance from the hosts)
                  extras.csv      name,kind,owner,day,km  (kids and pets without Strava; kind = kid or pet)
@@ -211,6 +211,8 @@ if A.src != '2025' or os.path.isdir(side):
             n = tidy(r.get('name')); v = num(r.get('amount'))
             if n.lower().startswith('other') or n.lower().startswith('anon'): n = 'Others'
             if n and v: D['payments'][n] = D['payments'].get(n, 0) + v
+        # the full log (date, method) for runner cards; names are checked further down
+        D['payment_log'] = [[tidy(r.get('name')), num(r.get('amount')), (r.get('date') or '').strip(), (r.get('method') or '').strip()] for r in pay if tidy(r.get('name')) and num(r.get('amount'))]
     hs = read('hosts.csv')
     if hs and (len(hs) != 10 or any(None in r or len(r) != len(hs[0]) for r in hs)): sys.exit('hosts.csv is damaged: it needs 10 rows with the same columns (a comma inside a value must be in quotes)')
     if hs: D['hosts'] = [{k: (v or 'TBC') if k in ('meeting_point', 'route', 'treats') else v for k, v in r.items()} for r in hs]

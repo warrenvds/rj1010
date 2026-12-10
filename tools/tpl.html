@@ -1315,7 +1315,8 @@ function openRunner(a) {
     if (B && B.total > 0) {
       const S = B.self, D = B.deps, notes = [], first = n => n.split(' ')[0];
       if (!fin) notes.push(`This amount changes daily until Day 10: it’s the bill if the challenge ended after Day ${LATEST}. Until 100 km, every extra km takes R1 off (R2 less short, R1 more done).`);
-      if (B.paid > 0) notes.push(`${fR(B.paid)} paid so far.`);
+      if (B.paid > 0) { const L = (DATA.payment_log || []).filter(p => p[0] === a || billTo(p[0]) === a), fd = x => { const d = new Date(x + 'T12:00:00'); return isNaN(d) ? x : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }); };
+        notes.push(`Paid so far: ${fR(B.paid)}` + (L.length ? ` (${L.map(p => `${fR(p[1])}${p[0] !== a ? ' from ' + p[0].split(' ')[0] : ''}${p[2] ? ' on ' + fd(p[2]) : ''}${p[3] ? ' by ' + p[3] : ''}`).join('; ')})` : '') + '. Thank you.'); }
       const due = Math.round((B.total - B.paid) * 100) / 100;
       const payBit = () => due <= 0 ? el('div', { class: 's' }, 'Paid, thank you') : !PAYON() ? el('div', { class: 's' }, 'Paying opens when results are final (Sat 12 Dec)')
         : (() => { const b = el('button', { type: 'button', class: 'btn', style: 'background: var(--gold); color: #000' }, `Pay ${fR(due)}`); b.onclick = () => payChoose(a, due); return b; })();
