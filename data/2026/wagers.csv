@@ -131,3 +131,4 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 130,R100 because Kent drank the beer at 6am on Day 10,Warren van der Struys,fixed,,,,,,,,,100,,
 131,R500 if Kobus Engelbrecht or Carla Johnson runs Day 10 in a dinosaur suit,Warren van der Struys,if_yes,,,,,,,,,500,yes,Kobus ran in his dinosaur suit
 132,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Justin de Reuck,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
+133,R230 if Diego Hamuy Blanco reaches 240 km,Natalia Gomes,if_total,Diego Hamuy Blanco,,,,,,,240,230,,
