@@ -641,7 +641,7 @@ const listAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.slic
 const fname = n => n.split(' ')[0];
 function wagerCalc(w, N, S, OFF) {
   const rule = w.rule || 'fixed', who = w.who || [], c = w.cur || 'ZAR', fx = w.fx || 1, rate = w.rate || 0;
-  const done = N === 10, known = n => n in OFF || S.some(r => r.a === n);
+  const done = N === 10 && !!DATA.final, still = d => d > N || (d === 10 && !done), known = n => n in OFF || S.some(r => r.a === n);   // Day 10 bets stay open until results are final (Sat 07:00)
   const rands = v => c === 'ZAR' ? '' : ` = ${fM(v, c)} at R${d3.format('.2f')(fx)}/${CUR[c] || c}`;
   const out = (zar, calc, state) => ({ ...w, zar: Math.round(zar), calc, state });
   const dayKm = (a, d) => d3.sum(ALL, x => x[0] === a && x[1] === d ? x[2] : 0);
@@ -682,12 +682,12 @@ function wagerCalc(w, N, S, OFF) {
   }
   if (rule === 'if_record') {   // amount once if the club beats the all-time record on any of the days in `day` (e.g. 9-10)
     const ds = String(w.day || '').split(/[-,]/).map(Number), list = ds.length === 2 && /-/.test(w.day) ? d3.range(ds[0], ds[1] + 1) : ds, DT = dayTotals();
-    const beat = list.filter(d => d <= N && REC[d] && DT[d] > REC[d].km), open = list.some(d => d > N);
+    const beat = list.filter(d => d <= N && REC[d] && DT[d] > REC[d].km), open = list.some(still);
     return out(beat.length ? w.amount * fx : 0, list.map(d => `Day ${d} record ${fKm(REC[d] ? REC[d].km : 0)} km` + (d <= N ? `: ${fKm(DT[d])} km${DT[d] > (REC[d] ? REC[d].km : 0) ? ', broken' : ''}` : '')).join('; '), beat.length ? 'won' : open ? 'pending' : 'lost');
   }
   if (rule === 'per_turnout') {   // rate per hosted run (days in `day`) with at least `over` runners at the start
     const ds = String(w.day || '').split('-').map(Number), list = d3.range(ds[0], (ds[1] || ds[0]) + 1), hit = list.filter(d => d <= N && turnoutOf(d) >= w.over);
-    return out(rate * hit.length * fx, list.map(d => `Day ${d}: ${d <= N ? (turnoutOf(d) || 'no count yet') : 'to come'}`).join(', ') + ` (needs ${w.over})`, hit.length ? 'counting' : list.some(d => d > N) ? 'pending' : 'lost');
+    return out(rate * hit.length * fx, list.map(d => `Day ${d}: ${d <= N ? (turnoutOf(d) || 'no count yet') : 'to come'}`).join(', ') + ` (needs ${w.over})`, hit.length ? 'counting' : list.some(still) ? 'pending' : 'lost');
   }
   if (rule === 'per_streak') {   // rate per runner (not kids or pets) who logs every day to Day 10; count = cap
     const ex = new Set([...Object.keys(EXTRAS), ...(HIST.pets || [])]);
@@ -696,7 +696,7 @@ function wagerCalc(w, N, S, OFF) {
   }
   if (rule === 'per_day_km_over') {   // rate per club km above `over` on day `day`
     const d = +w.day, km = d <= N ? d3.sum(ALL, x => x[1] === d ? x[2] : 0) : 0, extra = Math.max(0, km - w.over);
-    return out(rate * extra * fx, d <= N ? `Day ${d}: ${fKm(km)} km, ${extra ? fKm(extra) + ' km over ' + fInt(w.over) : 'short of ' + fInt(w.over)}` : `Day ${d}: club km over ${fInt(w.over)}, R${rate} each`, d <= N ? (extra ? 'won' : 'lost') : 'pending');
+    return out(rate * extra * fx, d <= N ? `Day ${d}: ${fKm(km)} km, ${extra ? fKm(extra) + ' km over ' + fInt(w.over) : 'short of ' + fInt(w.over)}` : `Day ${d}: club km over ${fInt(w.over)}, R${rate} each`, d <= N ? (extra ? (still(d) ? 'counting' : 'won') : still(d) ? 'pending' : 'lost') : 'pending');
   }
   if (rule === 'per_overtake') {   // rate per person in who[1..] who finishes ahead of who[0]
     const [[t], ...rest] = who, kt = OFF[t] || 0, ahead = rest.filter(([a]) => (OFF[a] || 0) > kt);
@@ -706,7 +706,7 @@ function wagerCalc(w, N, S, OFF) {
   if (rule === 'if_all_days') {   // amount if each person logs something on every day of their range
     const ok = who.every(e => d3.range(e[1], e[2] + 1).every(d => d <= N && dayKm(e[0], d) > 0)), last = d3.max(who, e => e[2]);
     const calc = who.map(e => `${fname(e[0])}: ` + d3.range(e[1], e[2] + 1).map(d => `Day ${d} ${d > N ? 'to come' : dayKm(e[0], d) > 0 ? fKm(dayKm(e[0], d)) + ' km' : 'nothing logged'}`).join(', ')).join('; ');
-    return out(ok ? w.amount * fx : 0, calc, ok ? 'won' : N >= last ? 'lost' : 'pending');
+    return out(ok ? w.amount * fx : 0, calc, ok ? 'won' : N >= last && !still(last) ? 'lost' : 'pending');
   }
   if (rule === 'crew_rank') {   // amount if crew `who` finishes in the top `count` crews; optional bonus `rate` if it averages more than `over` km per runner
     const C = crews(S), cn = who.length ? who[0][0] : '', r = C.find(x => x.c.toLowerCase() === cn.toLowerCase());
@@ -1068,7 +1068,7 @@ function drawGoals() {
 function smallBoard(id, S, set, empty) {
   const rows = S.filter(r => set.has(r.a));
   $(id).replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', { class: 'l' }, 'Name'), el('th', {}, 'Km'), el('th', { class: 'l' }, 'Runs with'), el('th', {}, 'Days'))),
-    el('tbody', {}, rows.length ? rows.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'tot' }, fKm(r.total)), el('td', { class: 'l' }, ownerOf(r.a) ? rn(ownerOf(r.a)) : r.crew), el('td', {}, `${r.run}/${LATEST}`)))
+    el('tbody', {}, rows.length ? rows.map((r, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', { class: 'name' }, rn(r.a), paw(r.a)), el('td', { class: 'tot' }, fKm(r.total)), el('td', { class: 'l' }, billTo(r.a) ? rn(billTo(r.a)) : r.crew), el('td', {}, `${r.run}/${LATEST}`)))
       : [el('tr', {}, el('td', { colspan: 5, class: 'l', style: 'color: var(--muted)' }, empty))]));
 }
 
