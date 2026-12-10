@@ -668,6 +668,7 @@ function wagerCalc(w, N, S, OFF) {
     const att = (n, d) => ((DATA.attendance || {})[d] || []).some(x => x === n || x.toLowerCase() === fname(n).toLowerCase());
     const hit = [...new Set(who.flatMap(e => days(e).filter(d => att(e[0], d))))].sort((x, y) => x - y);
     if (!N) return out(0, w.note || 'Counted from the hosted-run attendance lists', 'pending');
+    if (w.count) return gate(rate * w.count * fx, `${fM(rate, c)} × ${w.count} hosted runs (confirmed)`);   // count overrides the attendance lists
     return gate(rate * hit.length * fx, `${fM(rate, c)} × ${hit.length} hosted run${hit.length === 1 ? '' : 's'}${hit.length ? ' (Day ' + hit.join(', ') + ')' : ''}${done ? '' : ' so far'}`);
   }
   if (rule === 'per_finisher') {   // rate per runner (not kids or pets) on 100 km or more; count = cap on runners (blank = no cap)
