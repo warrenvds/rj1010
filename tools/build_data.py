@@ -89,6 +89,7 @@ else:
     side = A.side or os.path.join(HERE, '..', 'data', str(year))
     load_aliases(side)
     # manual-sheet rows marked "credit transfer": the Strava activity was someone else's run (Finn on Lezanne's watch), so it leaves the watch owner's total
+    DAYFIX = {(r.get('activity_id') or '').strip(): dt.date.fromisoformat(r['date'].strip()) for r in read('day_overrides.csv') if (r.get('activity_id') or '').strip() and (r.get('date') or '').strip()}
     TRANSFER = {(r.get('source_activity_id') or '').strip() for r in read('manual_entries.csv') if 'credit transfer' in (r.get('data_notes') or '').lower() and (r.get('source_activity_id') or '').strip()}
 
     ws = openpyxl.load_workbook(A.src, data_only=True)['Activities']
@@ -109,6 +110,7 @@ else:
         d = r['activity_date']
         try: d = d.date() if hasattr(d, 'date') else dt.date.fromisoformat(str(d)[:10])
         except ValueError: skip['unreadable date'] += 1; continue
+        if aid in DAYFIX: d = DAYFIX[aid]   # day_overrides.csv: organiser's correction to the day an activity counts on
         day = (d - start).days + 1
         typ = TYPES.get(str(r['activity_type'] or '').strip().lower())
         km = num(r['distance_km'])
