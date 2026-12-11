@@ -6,11 +6,11 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 5,R500 if Tarryn Jacobsen completes 100 km in 10 days,Kieren Jacobsen,if_100,Tarryn Jacobsen,,,,,,,,500,,
 6,R500 if Diego Hamuy Blanco overtakes Jessica Hamuy Blanco on all-time 10/10 km,Kieren Jacobsen,if_ahead_alltime,Diego Hamuy Blanco;Jessica Hamuy Blanco,,,,,,,,500,,
 7,R500 if Claudia promises to stop making pledges for people to run in Speedos,Kieren Jacobsen,if_yes,,,,,,,,,500,yes,"Over to you, Claudia"
-8,R500 if Natalia Gomes and her sister Daniela Gomes Brazao both complete 100 km,Claudia Freeman,if_100,Natalia Gomes;Daniela Gomes Brazao,,,,,,,,500,,
+8,R500 if Natalia Gomes and her sister Daniela Gomes Brazao both complete 100 km,Claudia Freeman,if_yes,Natalia Gomes;Daniela Gomes Brazao,,,,,,,,500,no,Daniela did not run
 9,R50 for every runner who completes the 10/10 (100 km) for the first time,Carlos Morais,per_new_finisher,,,50,,,,,,,,
 10,R10 per km that Marco Ghisleni and Bianca Morais run together,Carlos Morais,per_km,Bianca Morais:3-6;Bianca Morais:9-9,,10,,,,,,,,Bianca's own km on the days she ran with Marco (Days 3 to 6 and 9)
 11,R10 for every runner at his hosted run on the last day (Day 10),Carlos Morais,per_attendee,,10,10,,,,,,,,
-12,R10 for everyone who comes to the final dinner on the 10th,Carlos Morais,per_count,,,10,,,,,,,,Head count after the dinner
+12,R10 for everyone who comes to the final dinner on the 10th,Carlos Morais,per_count,,,10,,,,16,,,,16 at the dinner at Calore
 13,R100 if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,yes,All the Ghislenis ran together
 14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,yes,
 15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,,500,yes,Done on the flight from China
@@ -26,7 +26,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,100,,,,17,,,yes,17 Ghislenis ran together on Day 5 (confirmed by Carlos)
 26,R10 for every km above 10 km a day that Rudi Costa or Sean Jones runs,Natalia Gomes,per_km_over,Rudi Costa;Sean Jones,,10,,,,,10,,,
 27,R200 if Claudia Freeman commits to not making pledges for men running in Speedos,Natalia Gomes,if_yes,,,,,,,,,200,yes,
-28,All profits on Revive orders placed through Natalia for the challenge,Natalia Gomes,fixed,,,,,,,,,,,Profit amount to come. Order through Natalia in advance; Carlos delivers
+28,All profits on Revive orders placed through Natalia for the challenge,Natalia Gomes,fixed,,,,,,,,,0,no,No Revive profit to give
 29,"R500 if Vince Dalais posts a video of himself running on the beach saying ""it's for the kids""",Carlos Morais,if_yes,,,,,,,,,500,pending,Video required
 30,R200 for every hosted run Natalia Gomes joins,Tana Viviers,per_hosted,Natalia Gomes,,200,,,,3,,,,Natalia joined 3 hosted runs (confirmed by Warren)
 31,R500 if Christine Lew completes 100 km,Tana Viviers,if_100,Christine Lew,,,,,,,,500,,
@@ -36,9 +36,9 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 35,R20 for every km Tana Viviers runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana Viviers:5-5,,20,,,,,,,yes,Photo evidence from Warren (Day 5)
 36,"R10 for every km Tana Viviers runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana Viviers:5-5,,10,,,,,,,yes,Photo evidence from Warren (Day 5)
 37,R20 for every km Tana Viviers runs on Sun 6 Dec in the same outfit,Natalia Gomes,per_km,Tana Viviers:6-6,,20,,,,,,,pending,Photo of the full outfit required
-38,R500 for every weekday hosted run Daniela Gomes Brazao attends,Natalia Gomes,per_hosted,Daniela Gomes Brazao:1-4;Daniela Gomes Brazao:7-10,,500,,,,,,,,
+38,R500 for every weekday hosted run Daniela Gomes Brazao attends,Natalia Gomes,if_yes,Daniela Gomes Brazao:1-4;Daniela Gomes Brazao:7-10,,500,,,,,,0,no,Daniela did not attend a hosted run
 39,R10 for every km Jono Baiocchi runs over 50 km,Kyle McWilliam,per_km_over_total,Jono Baiocchi,,10,,,,,50,,,
-40,R500 if Jono Baiocchi completes the 10/10 with a smile every day and drops the attitude (done if he reaches 100 km),Paige Lindenberg,if_100,Jono Baiocchi,,,,,,,,500,,
+40,R500 if Jono Baiocchi completes the 10/10 with a smile every day and drops the attitude (done if he reaches 100 km),Paige Lindenberg,if_yes,Jono Baiocchi,,,,,,,,500,yes,Jono reached 100 km (confirmed by Warren; the data will catch up)
 41,"R200 for every run Craig Jackson does with the RJ group in an RJ shirt, doubled to R400 when Dale Jackson joins him in one",Claudia Freeman,per_count,,,200,,,,,,,,Runs to be confirmed (a run with Dale counts twice)
 42,R500 if Natalia Gomes's total km beat her word count in the WhatsApp group from 2 to 10 Dec,Kieren Jacobsen,if_yes,,,,,,,,,500,yes,Marked won by Warren on Day 10
 43,R500 donated by Jono Baiocchi's sister to encourage him to finish the 10 days (on Paige's bill),Paige Lindenberg,fixed,,,,,,,,,500,,
@@ -89,7 +89,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 88,R75 for each of the last two hosted runs (Day 9 and Day 10) with 25 or more runners at the start,Warren van der Struys,per_turnout,,9-10,75,,,,,25,,,
 89,"R3 for everyone who logs all 10 days, up to 50 people",Warren van der Struys,per_streak,,,3,,,,50,,,,
 90,"R50 for every km the club runs over 1,000 km on Day 10",Rui Morais,per_day_km_over,,10,50,,,,,1000,,,
-91,R250 if Rui Morais logs 15 km on Day 10,Natalia Gomes,if_total,Rui Morais:10-10,,,,,,,15,250,,
+91,R250 if Rui Morais logs 15 km on Day 10,Natalia Gomes,if_yes,Rui Morais:10-10,,,,,,,15,250,no,Rui did not log 15 km on Day 10
 92,R250 for each of Claudia Freeman and Bianca Morais who finishes ahead of Natalia,Natalia Gomes,per_overtake,Natalia Gomes;Claudia Freeman;Bianca Morais,,250,,,,,,,,
 93,"R100 participation award for Rui Morais on the last day (he didn't run Day 9 and 10, but Justin gives it anyway)",Justin de Reuck,fixed,,,,,,,,,100,,Justin's two wagers total R200 with his R100 poll pledge
 94,"R1,000 for every runner who starts and ends their run holding a Dis-Chem packet",Rui Morais,if_yes,,,1000,,,,90,,,yes,"90 runners with Dis-Chem packets, agreed with Rui"
@@ -131,4 +131,4 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 130,R100 because Kent drank the beer at 6am on Day 10,Warren van der Struys,fixed,,,,,,,,,100,,
 131,R500 if Kobus Engelbrecht or Carla Johnson runs Day 10 in a dinosaur suit,Warren van der Struys,if_yes,,,,,,,,,500,yes,Kobus ran in his dinosaur suit
 132,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Justin de Reuck,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
-133,R230 if Diego Hamuy Blanco reaches 240 km,Natalia Gomes,if_total,Diego Hamuy Blanco,,,,,,,240,230,,
+133,R230 if Diego Hamuy Blanco reaches 240 km,Natalia Gomes,if_yes,Diego Hamuy Blanco,,,,,,,240,230,no,Diego finished on 237.7 km
