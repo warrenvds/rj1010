@@ -92,7 +92,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 91,R250 if Rui Morais logs 15 km on Day 10,Natalia Gomes,if_yes,Rui Morais:10-10,,,,,,,15,250,no,Rui did not log 15 km on Day 10
 92,R250 for each of Claudia Freeman and Bianca Morais who finishes ahead of Natalia,Natalia Gomes,per_overtake,Natalia Gomes;Claudia Freeman;Bianca Morais,,250,,,,,,,,
 93,"R100 participation award for Rui Morais on the last day (he didn't run Day 9 and 10, but Justin gives it anyway)",Justin de Reuck,fixed,,,,,,,,,100,,Justin's two wagers total R200 with his R100 poll pledge
-94,"R1,000 for every runner who starts and ends their run holding a Dis-Chem packet",Rui Morais,if_yes,,,1000,,,,90,,,yes,"90 runners with Dis-Chem packets, agreed with Rui"
+94,"R1,000 for every runner who starts and ends their run holding a Dis-Chem packet",Rui Morais,if_yes,,,1000,,,,90,,,yes,"90 runners with Dis-Chem packets, agreed with Rui; R90,000 confirmed by Warren (12 Dec)"
 95,R250 if Kim and Michael Dempsey log at least 5 km with Noah on Thursday (Day 10),Natalia Gomes,if_yes,,,,,,,,,250,yes,
 96,R200 if Mark Grace keeps his Movember moustache until the end of the 10/10,Kyle McWilliam,if_yes,,,,,,,,,200,yes,
 97,"R100 towards the R10,000 poll: Rui Morais runs in his green Dis-Chem suit on Thursday",Thomas Briggs,if_yes,,,,,,,,,100,yes,Rui ran Day 10 in his green Dis-Chem suit
