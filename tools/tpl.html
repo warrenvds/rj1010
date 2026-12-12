@@ -67,6 +67,7 @@ h3 { font-size: 17px; font-weight: 600; margin: 0; }
 .stat .n { font-family: "Saira Condensed", "Arial Narrow", sans-serif; font-weight: 800; font-size: 40px; line-height: 1; }
 .stat .l { font-size: 14px; color: var(--muted); }
 .stat .s { font-size: 13px; }
+tr.totrow th { background: var(--gold); color: #000; font-weight: 700; border-top: 2px solid var(--ink); } tr.totrow th .cnt { color: #000; font-weight: 400; }
 table.fam { width: 100%; } table.fam th, table.fam td { white-space: normal; padding-left: 6px; padding-right: 6px; } table.fam .rn { text-align: left; } table.fam th { font-size: 13px; }
 #paydlg { max-width: 460px; } .amts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; } .amts button { font: inherit; font-weight: 600; padding: 10px 14px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; min-width: 84px; }
 .amts button[aria-pressed="true"] { background: var(--gold); color: #000; border-color: var(--gold); } .amts small { display: block; font-weight: 400; font-size: 12px; }
@@ -1403,7 +1404,10 @@ function owesTable() {
   const cols = [['a', 'Name', 'l'], ['due', 'Total'], ['km', 'Km', 'opt'], ['kmr', 'Km R'], ['wag', 'Wagers'], ['paid', 'Paid', 'opt']];
   const head = el('tr', {}, cols.map(([k, lab, cls]) => { const h = el('th', { class: cls || '', 'aria-sort': s.k === k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none' }); const b = el('button', { type: 'button' }, lab || 'Status'); b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'a' || k === 'status' ? 1 : -1); s.k = k; owesTable(); }; h.append(b); return h; }));
   const st = { Paid: 'color: var(--ok); font-weight: 600', 'Part paid': 'color: var(--gold-text); font-weight: 600', Outstanding: 'color: var(--muted)', Donation: 'color: var(--ok)' };
-  $('m-owe').replaceChildren(el('thead', {}, head), el('tbody', {}, list.map(r => el('tr', {},
+  const T = k => d3.sum(list, r => r[k] || 0), tDue = T('due'), tPaid = T('paid'), tLeft = d3.sum(list, r => Math.max(0, r.due - r.paid));
+  const totRow = el('tr', { class: 'totrow' }, el('th', { class: 'l', scope: 'row' }, q ? `Total (${list.length} shown)` : `Total (${list.length} people)`),
+    el('th', {}, fR(tDue), el('div', { class: 'cnt' }, !list.length ? '' : tLeft > 0.5 ? `${fR(tLeft)} still to pay` : 'all paid')), el('th', { class: 'opt' }, fKm(T('km'))), el('th', {}, fR(T('kmr'))), el('th', {}, fR(T('wag'))), el('th', { class: 'opt' }, fR(tPaid)));
+  $('m-owe').replaceChildren(el('thead', {}, head, totRow), el('tbody', {}, list.map(r => el('tr', {},
     el('td', { class: 'name' }, rn(r.a), paw(r.a), r.fam ? el('div', { class: 'cnt' }, 'incl. ' + r.fam.map(([n, k]) => `${n.split(' ')[0]} ${fKm(k)} km`).join(', ')) : null), 
     el('td', { class: 'tot' }, fR(r.due), r.status !== 'Outstanding' ? el('div', { class: 'cnt', style: st[r.status] }, r.status === 'Paid' ? 'Paid ✓' : r.status) : null, PAYON() && r.due - r.paid > 0.5 ? (() => { const b = el('button', { type: 'button', class: 'btn paybtn' }, 'Pay'); b.onclick = () => payChoose(r.a, Math.round((r.due - r.paid) * 100) / 100); return el('div', {}, b); })() : null), el('td', { class: 'opt' }, r.km ? fKm(r.km) : ''), el('td', {}, r.kmr ? fR(r.kmr) : ''), el('td', {}, r.wag ? fR(r.wag) : ''), el('td', { class: 'opt' }, r.paid ? fR(r.paid) : '')))));
 }
@@ -1456,22 +1460,26 @@ function pastTable(rows, daily) {
 }
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function drawAllYears() {
-  const past = HIST.history.slice().sort((a, b) => a.year - b.year), people = new Set(HIST.runs.filter(r => r[0] !== DATA.year && !HIST.pets.includes(r[1])).map(r => r[1]));
+  const S0 = standings(LATEST), T0 = totals(LATEST, S0), live = !DATA.preview && LATEST > 0;
+  const cur = live ? { year: DATA.year, km: d3.sum(dayTotals()), funds: T0.pledged, participants: S0.filter(r => !PETS.has(r.a)).length, finishers: T0.fin, live: true } : null;
+  const past = HIST.history.filter(h => h.year !== DATA.year).concat(cur ? [cur] : []).sort((a, b) => a.year - b.year);
+  const people = new Set(HIST.runs.filter(r => r[0] !== DATA.year && !HIST.pets.includes(r[1])).map(r => r[1]).concat(cur ? S0.filter(r => !PETS.has(r.a)).map(r => r.a) : []));
   const km = d3.sum(past, h => h.km), funds = d3.sum(past, h => h.funds);
   $('ya-last').textContent = past[past.length - 1].year;
   $('ya-ed').textContent = `${past.length} challenges`;
-  $('ya-lead').replaceChildren(el('b', {}, fInt(people.size)), ' different people have taken part since 2018, covering ', el('b', {}, fInt(Math.round(km)) + ' km'), ' and raising ', el('b', {}, fR(funds)), ' for the kids. This year is on top of that.');
+  $('ya-lead').replaceChildren(el('b', {}, fInt(people.size)), ' different people have taken part since 2018, covering ', el('b', {}, fInt(Math.round(km)) + ' km'), ' and raising ', el('b', {}, fR(funds)), ' for the kids' + (cur ? `, including ${DATA.year} (${DATA.final ? 'final km' : 'after Day ' + LATEST}; ${DATA.year} money is pledged, still being collected).` : '.'));
   $('ya-stats').replaceChildren(
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(people.size)), el('div', { class: 'l' }, 'people since 2018')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(km))), el('div', { class: 'l' }, 'km')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fR(funds)), el('div', { class: 'l' }, 'raised')),
     el('div', { class: 'stat' }, el('div', { class: 'n' }, fInt(Math.round(km / d3.sum(past, h => h.participants)))), el('div', { class: 'l' }, 'km per runner per year, on average')));
   $('ya-years').replaceChildren(el('thead', {}, el('tr', {}, ['Year', 'Km', 'Raised', 'Runners', '100 km+', 'Avg per runner'].map((t, i) => el('th', { class: i ? '' : 'l' }, t)))),
-    el('tbody', {}, past.slice().reverse().map(h => el('tr', {}, el('td', { class: 'l' }, (() => { const a = el('a', { href: '#past-' + h.year }, String(h.year)); a.onclick = ev => { ev.preventDefault(); pastYear = h.year; history.replaceState(null, '', '#past-' + h.year); drawPast(); }; return a; })()),
-      el('td', { class: 'tot' }, fInt(Math.round(h.km))), el('td', { class: 'tot' }, fR(h.funds)), el('td', {}, fInt(h.participants)), el('td', {}, fInt(h.finishers)), el('td', {}, fKm(h.km / h.participants))))));
+    el('tbody', {}, past.slice().reverse().map(h => el('tr', {}, el('td', { class: 'l' }, h.live ? el('a', { href: '#current' }, String(h.year)) : (() => { const a = el('a', { href: '#past-' + h.year }, String(h.year)); a.onclick = ev => { ev.preventDefault(); pastYear = h.year; history.replaceState(null, '', '#past-' + h.year); drawPast(); }; return a; })()),
+      el('td', { class: 'tot' }, fInt(Math.round(h.km))), el('td', { class: 'tot' }, fR(h.funds), h.live ? el('div', { class: 'cnt' }, 'pledged') : null), el('td', {}, fInt(h.participants)), el('td', {}, fInt(h.finishers)), el('td', {}, fKm(h.km / h.participants))))));
   // day totals by year
   const dt = new Map();
   for (const [y, a, d, k] of HIST.runs) if (y !== DATA.year && y !== 2018 && d >= 1 && d <= 10) { const key = y + '-' + d; dt.set(key, (dt.get(key) || 0) + k); }
+  if (cur) dayTotals().forEach((k, d) => { if (d >= 1 && d <= LATEST && k) dt.set(DATA.year + '-' + d, k); });   // this year's days count too
   const cells = [...dt].map(([key, k]) => { const [y, d] = key.split('-').map(Number); return { y, d, k, wd: new Date(y, 11, d).getDay() }; });
   const byDay = d3.range(1, 11).map(d => { const c = cells.filter(x => x.d === d); return { d, km: d3.sum(c, x => x.k), n: c.length, best: d3.greatest(c, x => x.k) }; });
   const box = $('ya-bars'); box.replaceChildren();
