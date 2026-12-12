@@ -1,5 +1,5 @@
 no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
-1,€1 for every km Alberto Riccardi runs in a Speedo in Italy,Claudia Freeman,per_km,,,1,EUR,19.15,,,,,,Speedo km to be confirmed by Alberto
+1,€1 for every km Alberto Riccardi runs in a Speedo in Italy,Claudia Freeman,if_yes,,,1,EUR,19.15,,,,0,no,Speedo km to be confirmed by Alberto; Not confirmed by the final lock (Sat 12 Dec)
 2,R50 for every runner who completes the 10/10 (100 km) for the first time,Kieren Jacobsen,per_new_finisher,,,50,,,,,,,,
 3,R2 per km run outside South Africa,Kieren Jacobsen,per_km,@abroad,,2,,,,,,,,Runners abroad are listed in abroad.csv
 4,"R10 for every runner at his hosted run on Friday (Day 4), doubled for anyone in RJ or BCC gear",Kieren Jacobsen,per_attendee,,4,10,,,,31,,,,"About 40 at the run (photo count), 31 in RJ or BCC gear"
@@ -15,7 +15,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 14,R100 if all the Morais guys get out on a run together,Carlos Morais,if_yes,,,,,,,,,100,yes,
 15,R500 if Jessica Hamuy Blanco does at least 1 km while her plane from China is moving,Carlos Morais,if_yes,,,,,,,,,500,yes,Done on the flight from China
 16,R1 for every push-up Jono Baiocchi and Justin de Reuck each do at an organised run (or a fill-in run with Mark),Mark Grace,per_count,,,1,,,,380,,,,"Justin 230, Jono 150 (to Day 10)"
-17,¥380 (CNY) if Jessica Hamuy Blanco does a run in China wearing a MAGA hat,Nick Matulovich,if_yes,,,,CNY,2.62,,,,380,pending,Photos required
+17,¥380 (CNY) if Jessica Hamuy Blanco does a run in China wearing a MAGA hat,Nick Matulovich,if_yes,,,,CNY,2.62,,,,380,no,Photos required; Not confirmed by the final lock (Sat 12 Dec)
 18,R100 for every first-time 10/10 runner who reaches 100 km or more,Nick Matulovich,per_new_finisher,,,100,,,,,,,,
 19,"R500 if Carlos Morais does one of the group runs in a suit, tie and cigar (no smoking required)",Nick Matulovich,if_yes,,,,,,,,,500,yes,Suit and cigar on Day 4
 20,R500 if Christine Lew completes 100 km,Nick Matulovich,if_100,Christine Lew,,,,,,,,500,,
@@ -24,10 +24,10 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 23,"R250 if Jessica Hamuy Blanco recreates her NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster)",Nick Matulovich,if_yes,,,,,,,,,250,yes,Done on Day 10
 24,"R250 if Diego Hamuy Blanco recreates his NDW 100 finish pace over the last 400 m of the Day 10 hosted run, on video (never more than 5% faster), and waves to the crowd",Nick Matulovich,if_yes,,,,,,,,,250,yes,Done on Day 10
 25,R100 for each Ghisleni who runs if all the Ghislenis get out on a run together,Carlos Morais,if_yes,,,100,,,,17,,,yes,17 Ghislenis ran together on Day 5 (confirmed by Carlos)
-26,R10 for every km above 10 km a day that Rudi Costa or Sean Jones runs,Natalia Gomes,per_km_over,Rudi Costa;Sean Jones,,10,,,,,10,,,
+26,R10 for every km above 10 km a day that Rudi Costa or Sean Jones runs,Natalia Gomes,if_yes,Rudi Costa;Sean Jones,,10,,,,,10,0,no,Not confirmed by the final lock (Sat 12 Dec)
 27,R200 if Claudia Freeman commits to not making pledges for men running in Speedos,Natalia Gomes,if_yes,,,,,,,,,200,yes,
 28,All profits on Revive orders placed through Natalia for the challenge,Natalia Gomes,if_yes,,,,,,,,,0,no,No Revive profit to give
-29,"R500 if Vince Dalais posts a video of himself running on the beach saying ""it's for the kids""",Carlos Morais,if_yes,,,,,,,,,500,pending,Video required
+29,"R500 if Vince Dalais posts a video of himself running on the beach saying ""it's for the kids""",Carlos Morais,if_yes,,,,,,,,,500,no,Video required; Not confirmed by the final lock (Sat 12 Dec)
 30,R200 for every hosted run Natalia Gomes joins,Tana Viviers,per_hosted,Natalia Gomes,,200,,,,3,,,,Natalia joined 3 hosted runs (confirmed by Warren)
 31,R500 if Christine Lew completes 100 km,Tana Viviers,if_100,Christine Lew,,,,,,,,500,,
 32,R100 because Tana Viviers made these wagers,Kent Raines,fixed,,,,,,,,,100,,
@@ -35,11 +35,11 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 34,"R2,000 if Reece Jacobsen and Lyndon Le Roux run 20 km between them",Tristan Eley,if_total,Reece Jacobsen;Lyndon Le Roux,,,,,,,20,2000,,"Updated 7 Dec (was R1,500 for 150 km)"
 35,R20 for every km Tana Viviers runs on Sat 5 Dec wearing a birthday crown,Christine Lew,per_km,Tana Viviers:5-5,,20,,,,,,,yes,Photo evidence from Warren (Day 5)
 36,"R10 for every km Tana Viviers runs on Sat 5 Dec in a crown, sash and gold birthday sunglasses",Natalia Gomes,per_km,Tana Viviers:5-5,,10,,,,,,,yes,Photo evidence from Warren (Day 5)
-37,R20 for every km Tana Viviers runs on Sun 6 Dec in the same outfit,Natalia Gomes,per_km,Tana Viviers:6-6,,20,,,,,,,pending,Photo of the full outfit required
+37,R20 for every km Tana Viviers runs on Sun 6 Dec in the same outfit,Natalia Gomes,if_yes,Tana Viviers:6-6,,20,,,,,,0,no,Photo of the full outfit required; Not confirmed by the final lock (Sat 12 Dec)
 38,R500 for every weekday hosted run Daniela Gomes Brazao attends,Natalia Gomes,if_yes,Daniela Gomes Brazao:1-4;Daniela Gomes Brazao:7-10,,500,,,,,,0,no,Daniela did not attend a hosted run
 39,R10 for every km Jono Baiocchi runs over 50 km,Kyle McWilliam,per_km_over_total,Jono Baiocchi,,10,,,,,50,,,
 40,R500 if Jono Baiocchi completes the 10/10 with a smile every day and drops the attitude (done if he reaches 100 km),Paige Lindenberg,if_yes,Jono Baiocchi,,,,,,,,500,yes,Jono reached 100 km (confirmed by Warren; the data will catch up)
-41,"R200 for every run Craig Jackson does with the RJ group in an RJ shirt, doubled to R400 when Dale Jackson joins him in one",Claudia Freeman,per_count,,,200,,,,,,,,Runs to be confirmed (a run with Dale counts twice)
+41,"R200 for every run Craig Jackson does with the RJ group in an RJ shirt, doubled to R400 when Dale Jackson joins him in one",Claudia Freeman,if_yes,,,200,,,,,,0,no,Runs to be confirmed (a run with Dale counts twice); Not confirmed by the final lock (Sat 12 Dec)
 42,R500 if Natalia Gomes's total km beat her word count in the WhatsApp group from 2 to 10 Dec,Kieren Jacobsen,if_yes,,,,,,,,,500,yes,Marked won by Warren on Day 10
 43,R500 donated by Jono Baiocchi's sister to encourage him to finish the 10 days (on Paige's bill),Paige Lindenberg,fixed,,,,,,,,,500,,
 44,R200 if Bianca Morais gets everyone lost again on the Day 3 run and makes it look unplanned,Natalia Gomes,if_yes,,,,,,,,,200,yes,Lost again on Day 3
@@ -125,7 +125,7 @@ no,wager,payer,rule,who,day,rate,currency,fx,km,count,over,amount,status,note
 124,R75 for each of the last two hosted runs (Day 9 and Day 10) with 25 or more runners at the start (matching Warren's wager 88),Neil Caldwell,per_turnout,,9-10,75,,,,,25,,,
 125,"R3 for everyone who logs all 10 days, up to 50 people (matching Warren's wager 89)",Neil Caldwell,per_streak,,,3,,,,50,,,,
 126,R20 for every runner at Jessica's hosted run on Day 9,Nick Matulovich,per_attendee,,9,20,,,,,,,,
-127,R50 extra for every Day 9 runner who adds a Munro Drive up-and-down loop,Nick Matulovich,per_count,,,50,,,,0,,,,No one did the Munro loop
+127,R50 extra for every Day 9 runner who adds a Munro Drive up-and-down loop,Nick Matulovich,if_yes,,,50,,,,0,,0,no,No one did the Munro loop; Not confirmed by the final lock (Sat 12 Dec)
 128,"Doubles Paige Lindenberg's Dis-Chem till slip (R1,202.69), plus R100 for the walk",Rui Morais,fixed,,,,,,,,,2505.38,,More slips to come
 129,"R3.25 if Warren brings Kent's water bottle to Day 10, R50 if it holds ice-cold water, R100 if ice-cold beer",Kent Raines,fixed,,,,,,,,,100,,Warren brought it full of beer
 130,R100 because Kent drank the beer at 6am on Day 10,Warren van der Struys,fixed,,,,,,,,,100,,

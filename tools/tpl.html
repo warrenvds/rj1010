@@ -609,12 +609,12 @@ function payChoose(a, due) {
   const btns = [due, ...ups].map((x, i) => el('button', { type: 'button', 'aria-pressed': i ? 'false' : 'true' }, fR(x), el('small', {}, i ? 'round up' : 'what you owe')));
   const set = x => { amt = Math.round(x * 100) / 100; go.href = payLink(a, amt); go.textContent = `Pay ${fR(amt)} with Yoco ↗`; };
   btns.forEach((b, i) => b.onclick = () => { btns.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false')); other.value = ''; set([due, ...ups][i]); });
-  other.oninput = () => { const v = +other.value; if (v > 0) { btns.forEach(o => o.setAttribute('aria-pressed', 'false')); set(v); } };
+  other.oninput = () => { const v = Math.round(+other.value); if (v > 0) { btns.forEach(o => o.setAttribute('aria-pressed', 'false')); set(v); } };
   $('pay-h').textContent = fname(a) + '’s 10/10 bill'; $('pay-sub').textContent = `You owe ${fR(due)}. Anything extra goes to the kids too.`;
   const ref = a.replace(/\s*\(.*?\)\s*/g, ' ').trim(), fee = Math.round(due * 0.023);
-  const eft = el('div', { class: 'card bank', style: 'margin-bottom: 14px' }, el('h3', {}, 'EFT preferred: no fees'),
-    el('dl', {}, el('dt', {}, 'Account name'), el('dd', {}, 'Retro Joes Athletics Club'), el('dt', {}, 'Bank'), el('dd', {}, 'FNB'), el('dt', {}, 'Account number'), el('dd', {}, el('b', {}, '63080189848')), el('dt', {}, 'Branch code'), el('dd', {}, '250655'), el('dt', {}, 'Reference'), el('dd', {}, el('b', {}, ref))),
-    due >= 1000 ? el('p', { class: 'note' }, `On ${fR(due)}, paying by EFT keeps about ${fR(fee)} in card fees with the kids.`) : null);
+  const eft = el('div', { class: 'card bank', style: 'margin-bottom: 14px; padding: 10px 14px' }, el('h3', { style: 'margin: 0 0 4px' }, 'EFT preferred: no fees'),
+    el('p', { style: 'margin: 0; line-height: 1.5' }, 'Retro Joes Athletics Club, FNB', el('br'), 'Account ', el('b', {}, '63080189848'), ', branch 250655', el('br'), 'Reference: ', el('b', {}, ref)),
+    due >= 1000 ? el('p', { class: 'note', style: 'margin: 6px 0 0' }, `EFT keeps about ${fR(fee)} in card fees with the kids.`) : null);
   $('pay-body').replaceChildren(eft, el('div', {}, el('h3', {}, 'Or pay by card with Yoco'), el('div', { class: 'amts' }, btns), el('label', { class: 'payother' }, 'Or another amount: R', other), go,
     el('p', { class: 'note' }, `Opens Yoco's secure payment page with the reference RJ1010-${a.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^\p{L}\p{N}]/gu, '')} filled in, so we can match your payment. Yoco takes a card fee of about 2.3% from what you pay, so EFT is best for bigger amounts.`)));
   set(due); $('pay-close').onclick = () => d.close(); d.showModal();
