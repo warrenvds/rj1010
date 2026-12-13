@@ -635,7 +635,7 @@ function copyBtn(t) {
 }
 // choose an amount (many people round up), then open Yoco prefilled
 function payChoose(a, due) {
-  const d = $('paydlg'), ups = [...new Set([100, 500, 1000].map(s => Math.ceil((due + 1) / s) * s))].filter(x => x > due).slice(0, 3);
+  const d = $('paydlg'), ups = [...new Set([100, 500, 1000].map(s => Math.ceil((due + 1) / s) * s))].filter(x => x > due).slice(0, 2);
   let amt = due;
   const go = el('a', { class: 'btn paygo', target: '_blank', rel: 'noopener' }), other = el('input', { type: 'number', min: '1', step: '1', inputmode: 'numeric', placeholder: 'Other', 'aria-label': 'Other amount in rand' });
   const btns = [due, ...ups].map((x, i) => el('button', { type: 'button', 'aria-pressed': i ? 'false' : 'true' }, fR(x), el('small', {}, i ? 'round up' : 'what you owe')));
