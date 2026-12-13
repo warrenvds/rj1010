@@ -167,6 +167,7 @@ td.fin { color: var(--ok); }
 .came { margin: 8px 0 4px; font-size: 14px; } .came summary { cursor: pointer; font-weight: 600; } .came p { margin: 6px 0 0; line-height: 1.6; }
 .calc { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .pill.wst-won { color: var(--good, #2e7d32); } .pill.wst-lost { color: var(--muted); } .pill.wst-pending { color: var(--gold-text); }
+.pill.paid { color: #fff; background: #2e7d32; border-color: #2e7d32; } @media (max-width: 560px) { td.name .pill.paid { display: block; width: max-content; margin: 2px 0 0; } }
 .pill { display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid currentColor; padding: 0 5px; margin-left: 5px; vertical-align: 1px; color: var(--gold-text); }
 .wrapcell { white-space: normal; min-width: 14rem; }
 
@@ -509,7 +510,7 @@ footer b { color: var(--gold); }
       <p class="note" id="m-sum-asof"></p>
       <table class="sumtbl" id="m-sum-t"></table>
       <p class="note" id="m-sum-bills"></p>
-      <div class="row"><button type="button" class="btn" id="m-sum-pic">Make a picture for the executive</button></div>
+      <div class="row"><button type="button" class="btn" id="m-sum-pic">Share payment summary</button></div>
       <div id="m-sum-out" class="sumpic"></div>
     </div>
   </section>
@@ -624,6 +625,9 @@ function payLink(a, amount) {
   if (sp > 0) q.set('lastName', n.slice(sp + 1));
   return 'https://pay.yoco.com/rj10and10?' + q;
 }
+// green "paid" badge: your own bill, or the family bill you're on, is settled (results final only)
+let PAIDSET = null;
+const isPaid = a => { if (!DATA.final || DATA.preview) return false; if (!PAIDSET) PAIDSET = new Set(ledger(LATEST).filter(r => r.status === 'Paid' && r.due > 0).map(r => r.a)); return PAIDSET.has(billTo(a) || a); };
 // pay buttons show only once results are locked (build with --final, Sat 12 Dec 07:00), so nobody pays a part-way bill; ?paytest previews them
 const PAYON = () => !DATA.preview && (DATA.final || /[?&]paytest\b/.test(location.search));
 // tap-to-copy for bank details (EFT from a phone banking app)
@@ -857,7 +861,7 @@ function leaderboard(id, S, N) {
   }));
   const body = el('tbody', {}, rows.map(r => el('tr', {},
     el('td', {}, String(r.rank)),
-    el('td', { class: 'name' }, rn(r.a), paw(r.a), r.isNew ? el('span', { class: 'pill' }, 'new') : null),
+    el('td', { class: 'name' }, rn(r.a), paw(r.a), r.isNew ? el('span', { class: 'pill' }, 'new') : null, isPaid(r.a) ? el('span', { class: 'pill paid', title: 'Bill paid' }, 'paid') : null),
     el('td', { class: 'tot' + (r.total >= 100 ? ' fin' : '') }, d3.format('.1f')(r.total)),
     el('td', { class: 'l crew' }, r.crew),
     d3.range(10).map(i => {
