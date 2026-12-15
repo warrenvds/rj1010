@@ -1524,13 +1524,14 @@ function drawBook() {
   $('m-wcnt').textContent = `${list.length} of ${B.length} wagers`;
   wagerTable('m-wagers', list);
 }
-const oweSort = { k: 'due', dir: -1 };
+const oweSort = { k: 'unpaid', dir: 1 }; // default: still to pay first, then everyone else; A to Z within each
 function owesTable() {
   const N = LATEST, L = ledger(N), q = $('m-q').value.trim().toLowerCase(), s = oweSort;
   const done = N === 10;
   $('m-owe-note').textContent = (done ? (DATA.final ? 'Final amounts.' : 'Day 10 is in. Amounts become final at 07:00 on Saturday 12 December, after late uploads.') : `Amounts so far, after Day ${N}. R2 per km short of 100 is added once Day 10 is in.`) + ' Walks count. Paid amounts are updated as payments come in.';
   L.forEach(r => { r.kmr = r.r1 + r.r2; });
-  const list = L.filter(r => !q || r.a.toLowerCase().includes(q)).sort((x, y) => { const a = x[s.k], b = y[s.k]; return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * s.dir; });
+  const owing = r => r.due - r.paid > 0.5 ? 0 : 1;
+  const list = L.filter(r => !q || r.a.toLowerCase().includes(q)).sort((x, y) => { if (s.k === 'unpaid') return owing(x) - owing(y) || x.a.localeCompare(y.a); const a = x[s.k], b = y[s.k]; return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * s.dir; });
   $('m-cnt').textContent = `${list.length} of ${L.length} people`;
   const cols = [['a', 'Name', 'l'], ['due', 'Total'], ['km', 'Km', 'opt'], ['kmr', 'Km R'], ['wag', 'Wagers'], ['paid', 'Paid', 'opt']];
   const head = el('tr', {}, cols.map(([k, lab, cls]) => { const h = el('th', { class: cls || '', 'aria-sort': s.k === k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none' }); const b = el('button', { type: 'button' }, lab || 'Status'); b.onclick = () => { s.dir = s.k === k ? -s.dir : (k === 'a' || k === 'status' ? 1 : -1); s.k = k; owesTable(); }; h.append(b); return h; }));
